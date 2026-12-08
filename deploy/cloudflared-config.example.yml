@@ -1,9 +1,9 @@
-# Cloudflare Tunnel reference config for bot.xueai88.xyz
-# Copy to ~/.cloudflared/config.yml and replace <TUNNEL_UUID> with your tunnel UUID.
+# Cloudflare Tunnel reference config for bot.example.com
+# Copy to ~/.cloudflared/config.yml and replace <TUNNEL_UUID> and hostname with your own values.
 tunnel: <TUNNEL_UUID>
 credentials-file: /home/nonroot/.cloudflared/<TUNNEL_UUID>.json
 
 ingress:
-  - hostname: bot.xueai88.xyz
+  - hostname: bot.example.com
     service: http://127.0.0.1:8000
   - service: http_status:404

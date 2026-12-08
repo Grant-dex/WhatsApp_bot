@@ -1,102 +1,128 @@
-# WhatsApp Bot — 网页版
+# WhatsApp AI Business Bot
 
-这是从原 Electron 桌面版精简出的**网页端**版本，保留 Python 后端、Web 管理台、WhatsApp Bridge、跟进调度和发送可靠性机制；已移除 Electron 桌面壳、PyInstaller 打包和安装包构建。
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![OpenAI Compatible](https://img.shields.io/badge/LLM-OpenAI%20%2F%20DeepSeek%20%2F%20Claude-412991)](https://platform.openai.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-WhatsApp%20Bridge-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-原桌面版仍保留在 `~/Desktop/ai应用工程师项目/WhatsApp_bot-main`，可随时回滚。
+> 面向出海 ToB 业务场景的 **WhatsApp AI 智能客服、多格式资料问答与自动化跟进系统**（支持多租户、人工接管与连发消息合并）。
+> An AI-powered WhatsApp business assistant built with **Python (FastAPI) + Node.js Bridge (Baileys) + OpenAI-compatible LLMs + APScheduler + Docker**, featuring multi-tenant isolation, human takeover, message batching, multi-format document parsing, and reliable scheduled follow-ups.
 
-## 快速开始
+---
+
+## 核心功能 (Key Features)
+
+- **AI 智能回复与上下文管理**：兼容 OpenAI / DeepSeek / Claude 等 OpenAI 协议接口，支持多轮上下文窗口管理、静默时段控制与每小时/每日限流防骚扰。
+- **人工接管与防抖合批（Human-in-the-loop & Message Batching）**：
+  - **人工接管**：销售在手机或其他已登录设备亲自回复客户后，AI 对该客户自动暂停 `business.human_takeover_minutes` 分钟（默认 120 分钟），期间不自动回复、不主动跟进；管理台也支持一键「人工接管 2 小时」或「恢复 AI」。
+  - **连发消息合并**：客户在短时间内连续发送多条碎片消息时，Bridge 自动防抖聚合（默认 6 秒、最长 20 秒，可通过 `MESSAGE_BATCH_MS` / `MESSAGE_BATCH_MAX_MS` 调整），让 AI 一次性完整理解并回复。
+  - **富媒体占位与兜底**：收到图片、语音、文件等非文本消息时自动记入占位并标记「需人工查看」，避免 AI 盲目幻觉回复。
+- **多格式企业文档解析**：内置 PDF / Word / Excel / CSV / TXT 文档提取（可选 OCR 支持扫描件），将产品规格书直接转化为 AI 回复参考上下文。
+- **自动化定时跟进与可靠发送**：基于 `APScheduler` 实现客户跟进任务定时触发、发送队列管理与异常重试，支持无副作用的隔离测试模式（`--no-scheduler`）。
+- **双进程解耦与多租户安全**：Python FastAPI 负责核心业务、Webhook 鉴权、AI 编排与 Web 管理台，Node.js Bridge 负责 WhatsApp 消息通道与离线守护监控。
+- **工程化交付**：提供 `Dockerfile` / `docker-compose.yml` 一键容器化部署、Cloudflare Tunnel 安全接入参考及 Python + Node 自动化回归测试与 GitHub Actions CI。
+
+---
+
+## 系统架构 (Architecture)
+
+```mermaid
+flowchart LR
+    WA["WhatsApp Client"] <--> Bridge["Node.js WhatsApp Bridge\n(bridge/ · Batching & Watchdog)"]
+    Bridge <--> API["FastAPI Backend\n(src/api_server.py & admin_api.py)"]
+    UI["Web Admin Console\n(src/static/admin.html)"] <--> API
+    API --> Router["Message Router & Human Takeover\n(src/message_router.py)"]
+    Router --> LLM["OpenAI-Compatible LLM\n(OpenAI / DeepSeek / Claude)"]
+    API --> Docs["Document Parser\n(PDF / Word / Excel / OCR)"]
+    API --> Sched["APScheduler Follow-up Engine\n(src/scheduler.py & send_service.py)"]
+    API --> DB[("SQLite Database\n(src/database.py)")]
+```
+
+---
+
+## 界面预览 (Web Console Preview)
+
+| 总览仪表盘 (Dashboard) | 客户会话管理 (Conversations) | 产品资料库 (Product Docs) |
+| :---: | :---: | :---: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Conversations](docs/screenshots/conversations.png) | ![Product Docs](docs/screenshots/product-docs.png) |
+
+---
+
+## 快速开始 (Quick Start)
+
+### 方式一：Docker Compose 一键部署（推荐）
+
+需要 Python 3.10+、Node 20+。
 
 ```bash
-cd ~/Desktop/ai应用工程师项目/WhatsApp_bot-web
+git clone https://github.com/Grant-dex/WhatsApp_bot.git
+cd WhatsApp_bot
+cp .env.example .env   # 填入你的 LLM API Key
+docker compose up -d --build
+```
 
-# 首次安装网页版依赖
+启动后访问：`http://127.0.0.1:8000`（默认仅监听本机回环地址，公网访问建议配合 Cloudflare Tunnel + Access，参考 `deploy/cloudflared-config.example.yml` 与 `docs/DEPLOY.md`）。
+
+### 方式二：本地开发运行
+
+```bash
+# 1. 初始化 Python 虚拟环境与依赖
 ./run_web.sh --setup
 
-# 启动网页控制台
+# 2. 启动 Web 管理控制台
 ./run_web.sh
-```
 
-浏览器打开：`http://127.0.0.1:8000`。
-
-默认数据目录是项目下的 `data/`；`run_web.sh` 会自动创建 `config.yaml` 副本和 SQLite 数据库。API Key 写入 `data/.env` 或通过首次配置页保存。
-
-## 部署
-
-```bash
-docker compose up -d --build     # 只监听 127.0.0.1:8000
-```
-
-公网入口建议用 Cloudflare 命名隧道 + Access，完整步骤见 [docs/DEPLOY.md](docs/DEPLOY.md)。
-
-## 连接 WhatsApp（可选）
-
-网页控制台本身不依赖 Electron。需要收发 WhatsApp 时：
-
-```bash
-cd ~/Desktop/ai应用工程师项目/WhatsApp_bot-web
-npm --prefix bridge install   # 首次一次
+# （可选）同时启动 Node.js WhatsApp Bridge
+npm --prefix bridge install
 ./run_web.sh --with-bridge
 ```
 
-然后在「桥接状态」页扫码登录。没有配置 Bridge 时，网页控制台仍可查看客户、订单、资料和日志。
+常用启动参数：
+- `./run_web.sh --port 8080`：指定端口
+- `./run_web.sh --no-scheduler`：仅运行控制台，不触发自动跟进调度（适合本地测试）
+- `.venv/bin/pip install -r requirements-ocr.txt`：安装可选扫描版 PDF/图片 OCR 依赖
 
-## 常用参数
+---
 
-```bash
-./run_web.sh --port 8080          # 换端口
-./run_web.sh --host 0.0.0.0       # 允许局域网访问（注意安全）
-./run_web.sh --no-scheduler       # 只开网页，不跑自动跟进调度
-./run_web.sh --with-bridge        # 同时启动 Node WhatsApp Bridge
-./run_web.sh --no-browser         # 不自动打开浏览器
+## 项目结构 (Project Structure)
+
+```text
+WhatsApp_bot/
+├── src/
+│   ├── web_main.py         # Web 服务启动入口
+│   ├── api_server.py       # 核心业务与 Webhook 回调 FastAPI 服务
+│   ├── admin_api.py        # 管理台后端 API
+│   ├── message_router.py   # 消息路由、人工接管与状态控制
+│   ├── database.py         # SQLite 数据持久化层
+│   ├── send_service.py     # 可靠发送与限流服务
+│   ├── scheduler.py        # APScheduler 定时跟进调度
+│   └── static/             # Web 管理控制台前端资源
+├── bridge/                 # Node.js WhatsApp 协议桥接模块（含合批与守护）
+├── deploy/                 # Cloudflare Tunnel 部署配置模板
+├── docs/                   # 部署文档与界面截图
+├── tests/                  # Python & Node 自动化测试套件
+├── config.yaml             # 业务限流、人工接管、模型与调度配置
+├── Dockerfile
+└── docker-compose.yml
 ```
 
-## 可选 OCR
+---
 
-精简依赖默认不含 OCR。需要上传扫描版 PDF/图片时：
-
-```bash
-.venv/bin/pip install -r requirements-ocr.txt
-```
-
-普通 PDF/Word/Excel/CSV/TXT 文本读取已包含在 `requirements.txt`。
-
-## 测试
+## 自动化测试 (Tests)
 
 ```bash
+# Python 单元测试与回归测试
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
+
+# Node.js Bridge 语法与测试检查
 node --check bridge/index.js
 node --test bridge/test/*.test.js tests/js/*.test.js
 ```
 
-## 网页版结构
+---
 
-- `src/web_main.py`：网页版启动入口
-- `src/api_server.py` + `src/admin_api.py`：FastAPI 与后台 API
-- `src/static/admin.html`：管理控制台
-- `src/database.py`、`src/send_service.py`、`src/scheduler.py`：数据、发送、调度
-- `bridge/`：WhatsApp Node Bridge（可选运行）
-- `run_web.sh` / `requirements.txt`：网页版启动与依赖
-- `tests/`：Python 与 Node 回归测试
+## License
 
-## 安全与回滚
-
-- 默认只监听 `127.0.0.1`；不要在没有认证/防火墙保护时使用 `--host 0.0.0.0`。
-- 不连接真实 WhatsApp、不执行真实发送前，建议加 `--no-scheduler` 并使用测试数据库。
-- 原桌面项目未改动：`~/Desktop/ai应用工程师项目/WhatsApp_bot-main`。
-- 停止网页版：运行 `run_web.sh` 的终端按 `Ctrl+C`。
-
-
-## 八页界面与隔离验收
-
-管理台沿用原生 HTML/CSS/JavaScript。公共样式与页面脚本位于 `src/static/assets/`，仅该资源目录通过 `/assets` 提供；`design-reference/` 不对外公开。八页设计参考已规范命名，确认稿为 `design-reference/dashboard-preview.html`。
-
-```bash
-# 首次准备依赖
-./run_web.sh --setup
-# 隔离测试；不启动 WhatsApp Bridge，也不启动调度器
-./run_web.sh --no-scheduler --no-browser --data-dir ./data-ui-test --port 8080
-```
-
-缺少 AI Key 时仍可查看管理台，右上角“配置 AI”进入原有设置流程；实际 AI 回复仍需要有效凭据。未连接 Bridge 时会如实显示离线与认证未知，不会显示已连接。
-
-浏览器截图与隔离验证方式见 `tests/ui/README.md`；本轮改动、验收结果、差异及回退说明见 `UI-DELIVERY.md`。发布到互联网前需要另外完成认证授权、HTTPS、网络边界、凭据管理、数据备份与运行监控，本轮没有部署。
+MIT License. See [LICENSE](LICENSE) for details.
