@@ -19,10 +19,31 @@
   - **人工接管**：销售在手机或其他已登录设备亲自回复客户后，AI 对该客户自动暂停 `business.human_takeover_minutes` 分钟（默认 120 分钟），期间不自动回复、不主动跟进；管理台也支持一键「人工接管 2 小时」或「恢复 AI」。
   - **连发消息合并**：客户在短时间内连续发送多条碎片消息时，Bridge 自动防抖聚合（默认 6 秒、最长 20 秒，可通过 `MESSAGE_BATCH_MS` / `MESSAGE_BATCH_MAX_MS` 调整），让 AI 一次性完整理解并回复。
   - **富媒体占位与兜底**：收到图片、语音、文件等非文本消息时自动记入占位并标记「需人工查看」，避免 AI 盲目幻觉回复。
+- **Maker-Checker 双步生成**：AI 写好跟进消息后，由一个看不到原始提示词的独立审核调用按 6 项标准复查（像真人发的、语言自然、符合本次跟进目的、称呼正确、足够简短、无虚构价格和交期承诺），不合格就带着反馈重写，最多 2 次，仍不合格则改用安全的默认话术（`src/message_reviewer.py`）。
 - **多格式企业文档解析**：内置 PDF / Word / Excel / CSV / TXT 文档提取（可选 OCR 支持扫描件），将产品规格书直接转化为 AI 回复参考上下文。
-- **自动化定时跟进与可靠发送**：基于 `APScheduler` 实现客户跟进任务定时触发、发送队列管理与异常重试，支持无副作用的隔离测试模式（`--no-scheduler`）。
+- **自动化定时跟进与可靠发送**：基于 `APScheduler` 定时检查到期跟进（每 5 分钟）并每日批量推送，结合静默时段与每日配额；发送结果区分 `sent / failed / unknown` 三态，只在“请求确定没发出去”时重试，避免给客户重复发消息（详见下方「可靠性设计」）。支持无副作用的隔离测试模式（`--no-scheduler`）。
 - **双进程解耦与多租户安全**：Python FastAPI 负责核心业务、Webhook 鉴权、AI 编排与 Web 管理台，Node.js Bridge 负责 WhatsApp 消息通道与离线守护监控。
 - **工程化交付**：提供 `Dockerfile` / `docker-compose.yml` 一键容器化部署、Cloudflare Tunnel 安全接入参考及 Python + Node 自动化回归测试与 GitHub Actions CI。
+
+---
+
+## 可靠性设计 (Reliability)
+
+WhatsApp 场景里，**给客户重复发一条消息，比少发一条更糟**。所以发送链路按“宁可待确认，也不盲目重发”设计：
+
+| 情况 | 结果 | 是否自动重试 | 配额 |
+| :--- | :--- | :--- | :--- |
+| Bridge 返回平台消息 ID | `sent` | — | 计入 |
+| 连接都没建立（请求确定没发出） | 重试后仍失败则 `failed` | ✅ 指数退避 | 退回 |
+| 4xx / Bridge 未登录 | `failed` | ❌ | 退回 |
+| 超时、5xx、返回内容无法解析（可能已送达） | `unknown`（待确认） | ❌ 不重发 | 保留 |
+
+- **原子配额预留**：发送前用 SQLite `BEGIN IMMEDIATE` 预占当天名额，并发请求也不会超额（`database.reserve_daily_quota`）。
+- **任务认领**：发送前给跟进计划打“发送中”标记，定时任务和手动“立即发送”同时触发时只有一个能成功；进程崩溃留下的标记 15 分钟后自动失效（`database.claim_followup_schedule`）。
+- **生成后复查**：大模型生成消息需要几秒，期间机器人可能被暂停、客户可能退订，因此真正发送前会把所有规则再检查一遍（`send_service.send_followup_now`）。
+- **重启不丢任务**：APScheduler 只负责定时唤醒，每位客户的下次跟进时间存在数据库 `next_followup_at` 中。
+
+以上行为都有对应测试，见 `tests/test_reliability.py`（例如“超时算待确认而不是失败”“同一计划不能被并发发送两次”）。
 
 ---
 
@@ -43,6 +64,8 @@ flowchart LR
 ---
 
 ## 界面预览 (Web Console Preview)
+
+> 截图使用虚构的演示数据（`tests/ui/seed_showcase.py`），由 `tests/ui/capture_showcase.py` 生成。
 
 | 总览仪表盘 (Dashboard) | 客户会话管理 (Conversations) | 产品资料库 (Product Docs) |
 | :---: | :---: | :---: |

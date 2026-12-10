@@ -9,3 +9,11 @@
 5. `python tests/ui/capture.py`：八页 × 四种 CSS 视口，deviceScaleFactor=1，无页面缩放；截图与检查结果写入 `artifacts/`。对话页选择第一位测试客户。
 
 没有配置 API Key 也可查看管理页；右上角“配置 AI”保留实际设置入口。测试不能代替真实 WhatsApp 登录、送达验证或 OCR 模型验证。
+
+## README 展示截图
+
+`seed_fixture.py` 专门覆盖异常情况（逾期、发送失败、待确认），适合测试，不适合展示。README 截图改用正常工作日的演示数据：
+
+1. 用 `--data-dir ./data-showcase` 启动控制台，用 `scripts/create_user.py` 建一个演示账号并登录一次（生成空数据库）。
+2. `python tests/ui/seed_showcase.py ./data-showcase/tenants/<user_id>/data/customers.db`
+3. `python tests/ui/capture_showcase.py --email <邮箱> --password <密码>`，截图写入 `docs/screenshots/`。截图时把浏览器收到的 WhatsApp 连接状态替换为“已连接”，不会发送任何消息。
