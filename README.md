@@ -1,5 +1,6 @@
 # WhatsApp AI Business Bot
 
+[![Tests](https://github.com/Grant-dex/WhatsApp_bot/actions/workflows/pr-check.yml/badge.svg)](https://github.com/Grant-dex/WhatsApp_bot/actions/workflows/pr-check.yml)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Async%20API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![OpenAI Compatible](https://img.shields.io/badge/LLM-OpenAI%20%2F%20DeepSeek%20%2F%20Claude-412991)](https://platform.openai.com/)
@@ -9,6 +10,14 @@
 
 > 面向出海 ToB 业务场景的 **WhatsApp AI 智能客服、多格式资料问答与自动化跟进系统**（支持多租户、人工接管与连发消息合并）。
 > An AI-powered WhatsApp business assistant built with **Python (FastAPI) + Node.js Bridge (Baileys) + OpenAI-compatible LLMs + APScheduler + Docker**, featuring multi-tenant isolation, human takeover, message batching, multi-format document parsing, and reliable scheduled follow-ups.
+
+---
+
+## 业务背景与成果 (Background & Results)
+
+- **场景**：面向中东、东南亚客户的出海 B2B 工业设备业务，客户在 WhatsApp 上的技术咨询多且高度重复，人工回复慢、夜间和时差时段容易漏回。
+- **演进**：先用 n8n 低代码工作流验证「AI 先回、人工兜底」的流程，跑通后再演进为现在这套 Python + Node.js 系统，把可靠发送、人工接管、多租户隔离等关键环节做稳。
+- **结果**：在真实业务中上线，基础咨询的首次响应从 **5–8 小时缩短到 5 分钟以内**；117 个自动化测试（Python 97 + Node.js 20）在 GitHub Actions 上持续运行。
 
 ---
 
