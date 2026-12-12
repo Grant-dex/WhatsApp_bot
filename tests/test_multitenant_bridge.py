@@ -171,7 +171,13 @@ class BridgeWatchdogTests(unittest.TestCase):
         fake_proc.poll.return_value = None
         fake_proc.pid = 123
 
-        with patch.object(self.bm, "_node_bin", return_value="/usr/bin/node"), \
+        # CI 上没有 npm install，用临时目录模拟 bridge/index.js 与 node_modules
+        fake_root = self.tmp / "fake-root"
+        (fake_root / "bridge" / "node_modules").mkdir(parents=True)
+        (fake_root / "bridge" / "index.js").write_text("", encoding="utf-8")
+
+        with patch.object(self.bm, "ROOT", fake_root), \
+             patch.object(self.bm, "_node_bin", return_value="/usr/bin/node"), \
              patch.object(self.bm, "_allocate_port", return_value=3998), \
              patch.object(self.bm, "_alive", return_value=True), \
              patch.object(self.bm, "_api_port", return_value=8000), \
