@@ -1,11 +1,14 @@
-name: PR Check
+name: Tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
-  syntax-check:
+  python-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,16 +17,29 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
 
       - name: Check Python syntax
-        run: |
-          echo "Checking all Python files for syntax errors..."
-          FAILED=0
-          for f in $(find src -name "*.py" -type f); do
-            python -m py_compile "$f" || FAILED=1
-          done
-          if [ $FAILED -eq 1 ]; then
-            echo "❌ Syntax check failed!"
-            exit 1
-          fi
-          echo "✅ All files pass syntax check"
+        run: python -m compileall -q src
+
+      - name: Run Python tests
+        run: python -m pytest -q tests
+
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check bridge syntax
+        run: node --check bridge/index.js
+
+      - name: Run Node tests
+        run: node --test bridge/test/*.test.js tests/js/*.test.js
