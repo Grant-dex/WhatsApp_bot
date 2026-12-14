@@ -2,11 +2,12 @@ const express = require('express');
 const qrcode = require('qrcode-terminal');
 const crypto = require('crypto');
 const fs = require('fs');
+const https = require('https');
 const path = require('path');
 const sendResult = require('./lib/send-result');
 const inbound = require('./lib/inbound');
 
-let makeWASocket, useMultiFileAuthState, DisconnectReason;
+let makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestWaWebVersion, fetchLatestBaileysVersion;
 
 const BRIDGE_PORT = parseInt(process.env.BRIDGE_PORT || '3001');
 const BRIDGE_HOST = process.env.BRIDGE_HOST || '127.0.0.1';
@@ -198,10 +199,81 @@ function enqueueForJid(jid, task) {
     return next;
 }
 
+function parseVersionString(raw) {
+    if (!raw) return null;
+    const parts = String(raw).split(/[.,\s]+/).map(n => parseInt(n, 10)).filter(n => Number.isFinite(n));
+    return parts.length === 3 ? parts : null;
+}
+
+function fetchWaWebVersionViaHttps(agent, timeoutMs = 10000) {
+    return new Promise((resolve, reject) => {
+        const req = https.get('https://web.whatsapp.com/sw.js', {
+            agent,
+            timeout: timeoutMs,
+            headers: {
+                'sec-fetch-site': 'none',
+                'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            },
+        }, (res) => {
+            if (res.statusCode < 200 || res.statusCode >= 300) {
+                res.resume();
+                return reject(new Error(`HTTP ${res.statusCode}`));
+            }
+            const chunks = [];
+            res.on('data', (c) => chunks.push(c));
+            res.on('end', () => {
+                const body = Buffer.concat(chunks).toString('utf8');
+                const match = body.match(/\\?"client_revision\\?":\s*(\d+)/);
+                if (!match || !match[1]) return reject(new Error('client_revision not found'));
+                resolve([2, 3000, Number(match[1])]);
+            });
+        });
+        req.on('timeout', () => { req.destroy(new Error('timeout')); });
+        req.on('error', reject);
+    });
+}
+
+async function resolveWaVersion(agent) {
+    const override = parseVersionString(process.env.WA_WEB_VERSION);
+    if (override) {
+        console.log(`[baileys] using WA_WEB_VERSION override: ${override.join('.')}`);
+        return override;
+    }
+    try {
+        const version = await fetchWaWebVersionViaHttps(agent);
+        console.log(`[baileys] fetched live WA Web version: ${version.join('.')}`);
+        return version;
+    } catch (e) {
+        console.warn(`[baileys] live sw.js version lookup failed (${e.message}), trying fallback`);
+    }
+    if (typeof fetchLatestWaWebVersion === 'function') {
+        try {
+            const res = await fetchLatestWaWebVersion();
+            if (res?.isLatest && Array.isArray(res.version)) {
+                console.log(`[baileys] fetched WA Web version via Baileys: ${res.version.join('.')}`);
+                return res.version;
+            }
+        } catch (_) {}
+    }
+    if (typeof fetchLatestBaileysVersion === 'function') {
+        try {
+            const res = await fetchLatestBaileysVersion();
+            if (Array.isArray(res?.version)) {
+                console.log(`[baileys] using Baileys fallback version: ${res.version.join('.')} (isLatest=${res.isLatest})`);
+                return res.version;
+            }
+        } catch (_) {}
+    }
+    return undefined;
+}
+
 async function start() {
     const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const agent = getProxyAgent();
+    const version = await resolveWaVersion(agent);
     const opts = { auth: state, printQRInTerminal: false, connectTimeoutMs: 60_000, browser: ['WhatsApp Bot', 'Chrome', '2.0.0'] };
-    const agent = getProxyAgent(); if (agent) opts.agent = agent;
+    if (version) opts.version = version;
+    if (agent) opts.agent = agent;
     sock = makeWASocket(opts);
 
     sock.ev.on('creds.update', saveCreds);
@@ -360,6 +432,8 @@ async function loadBaileys() {
     makeWASocket = m.makeWASocket;
     useMultiFileAuthState = m.useMultiFileAuthState;
     DisconnectReason = m.DisconnectReason;
+    fetchLatestWaWebVersion = m.fetchLatestWaWebVersion;
+    fetchLatestBaileysVersion = m.fetchLatestBaileysVersion;
 }
 
 app.post('/sync-contacts', async (_, r) => {
