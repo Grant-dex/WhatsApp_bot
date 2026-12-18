@@ -16,7 +16,8 @@ import io
 import openpyxl
 
 logger = logging.getLogger(__name__)
-from typing import Optional
+from typing import Optional, Literal
+from pydantic import BaseModel, Field
 
 from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import JSONResponse
@@ -310,7 +311,7 @@ async def customer_detail(customer_id: int):
         return {"error": "not found"}
 
     convs = conn.execute(
-        "SELECT * FROM conversations WHERE customer_id=? ORDER BY sent_at DESC LIMIT 50",
+        "SELECT * FROM conversations WHERE customer_id=? ORDER BY sent_at DESC,id DESC LIMIT 50",
         (customer_id,)
     ).fetchall()
 
@@ -1462,6 +1463,49 @@ async def _get_bridge_status() -> dict:
 
 
 # ── Agent Monitoring ──────────────────────────────────────────────────────────
+
+@router.post("/agent/draft/{customer_id}/{inbound_id}")
+async def agent_draft(customer_id: int, inbound_id: int):
+    """Generate for a stored message only. No caller-supplied tool inputs."""
+    from presales_agent import preview
+    result = await asyncio.to_thread(preview, customer_id, inbound_id)
+    return JSONResponse(result, status_code=409 if "error" in result else 200,
+                        headers={"Cache-Control": "no-store"})
+
+
+class GasReviewRequest(BaseModel):
+    token: str = Field(min_length=16, max_length=100)
+    decision: Literal["approve", "reject"]
+
+
+@router.post("/agent/review/{customer_id}/{inbound_id}")
+async def gas_review_decision(customer_id: int, inbound_id: int, request: GasReviewRequest):
+    from gas_review import decide
+    result = await asyncio.to_thread(decide, customer_id, inbound_id, request.token, request.decision)
+    return JSONResponse(result, status_code=409 if "error" in result else 200,
+                        headers={"Cache-Control": "no-store"})
+
+
+class GasFeedbackRequest(BaseModel):
+    tag: str = Field(min_length=1, max_length=30)
+    revision: int = Field(ge=0, le=2147483647, strict=True)
+
+
+@router.get("/agent/monitor")
+async def gas_monitor_summary(limit: int = Query(200,ge=1,le=500)):
+    from gas_monitor import dashboard
+    data = await asyncio.to_thread(dashboard,limit)
+    return JSONResponse(data if data is not None else {"error":"租户数据库不可用"},
+                        status_code=200 if data is not None else 409,headers={"Cache-Control":"no-store"})
+
+
+@router.post("/agent/monitor/{trace}/feedback")
+async def gas_monitor_feedback(trace: str, request: GasFeedbackRequest):
+    from gas_monitor import feedback
+    ok = await asyncio.to_thread(feedback,trace,request.tag,request.revision)
+    return JSONResponse({"ok":True} if ok else {"error":"记录已变化或标签无效，请刷新重试"},
+                        status_code=200 if ok else 409,headers={"Cache-Control":"no-store"})
+
 
 @router.get("/agent/status")
 async def agent_status():

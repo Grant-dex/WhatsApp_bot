@@ -1,0 +1,11 @@
+2026-12-18 16:25:06.331 Python[16579:2820827] 2026-12-18 16:25:06.331372 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+2026-12-18 16:25:07.463 Python[16589:2820866] 2026-12-18 16:25:07.463086 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+lookup_spec 480 V OK
+select_set BG-180 OK
+lookup_spec handoff OK
+Invalid power rejected

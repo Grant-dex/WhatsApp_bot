@@ -1,0 +1,1168 @@
+{
+  "sha256": "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2",
+  "jobs": "d9b1fc0243dd503342584178f163b9668aee9e1a53c9d2f70181582b3cb5af71",
+  "results": {
+    "dialog-1": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 1035.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 140.5
+      }
+    },
+    "dialog-2": {
+      "a": {
+        "pick": "order_status",
+        "input": 244,
+        "output": 1,
+        "ms": 105.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 347,
+        "output": 1,
+        "ms": 142.1
+      }
+    },
+    "dialog-3": {
+      "a": {
+        "pick": "order_status",
+        "input": 275,
+        "output": 1,
+        "ms": 114.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 378,
+        "output": 1,
+        "ms": 153.5
+      }
+    },
+    "dialog-4": {
+      "a": {
+        "pick": "order_status",
+        "input": 277,
+        "output": 1,
+        "ms": 113.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 380,
+        "output": 1,
+        "ms": 153.2
+      }
+    },
+    "dialog-6": {
+      "a": {
+        "pick": "order_status",
+        "input": 237,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 139.2
+      }
+    },
+    "dialog-7": {
+      "a": {
+        "pick": "order_status",
+        "input": 247,
+        "output": 1,
+        "ms": 104.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 350,
+        "output": 1,
+        "ms": 140.8
+      }
+    },
+    "dialog-8": {
+      "a": {
+        "pick": "order_status",
+        "input": 270,
+        "output": 1,
+        "ms": 113.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 373,
+        "output": 1,
+        "ms": 151.9
+      }
+    },
+    "dialog-9": {
+      "a": {
+        "pick": "order_status",
+        "input": 270,
+        "output": 1,
+        "ms": 116.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 373,
+        "output": 1,
+        "ms": 156.2
+      }
+    },
+    "dialog-10": {
+      "a": {
+        "pick": "power",
+        "input": 230,
+        "output": 1,
+        "ms": 127.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 333,
+        "output": 1,
+        "ms": 146.9
+      }
+    },
+    "dialog-11": {
+      "a": {
+        "pick": "order_status",
+        "input": 238,
+        "output": 1,
+        "ms": 107.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 144.4
+      }
+    },
+    "dialog-12": {
+      "a": {
+        "pick": "power",
+        "input": 234,
+        "output": 1,
+        "ms": 106.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 337,
+        "output": 1,
+        "ms": 141.5
+      }
+    },
+    "dialog-13": {
+      "a": {
+        "pick": "order_status",
+        "input": 267,
+        "output": 1,
+        "ms": 115.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 370,
+        "output": 1,
+        "ms": 152.3
+      }
+    },
+    "dialog-14": {
+      "a": {
+        "pick": "order_status",
+        "input": 233,
+        "output": 1,
+        "ms": 102.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 336,
+        "output": 1,
+        "ms": 224.3
+      }
+    },
+    "dialog-15": {
+      "a": {
+        "pick": "order_status",
+        "input": 243,
+        "output": 1,
+        "ms": 106.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 346,
+        "output": 1,
+        "ms": 142.3
+      }
+    },
+    "dialog-16": {
+      "a": {
+        "pick": "power",
+        "input": 233,
+        "output": 1,
+        "ms": 102.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 336,
+        "output": 1,
+        "ms": 140.4
+      }
+    },
+    "dialog-18": {
+      "a": {
+        "pick": "power",
+        "input": 233,
+        "output": 1,
+        "ms": 102.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 336,
+        "output": 1,
+        "ms": 138.5
+      }
+    },
+    "queries-1": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 139.6
+      }
+    },
+    "queries-2": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 105.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 147.1
+      }
+    },
+    "queries-3": {
+      "a": {
+        "pick": "power",
+        "input": 233,
+        "output": 1,
+        "ms": 109.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 336,
+        "output": 1,
+        "ms": 149.3
+      }
+    },
+    "queries-4": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 105.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 142.3
+      }
+    },
+    "queries-5": {
+      "a": {
+        "pick": "power",
+        "input": 240,
+        "output": 1,
+        "ms": 117.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 343,
+        "output": 1,
+        "ms": 145.1
+      }
+    },
+    "queries-6": {
+      "a": {
+        "pick": "order_status",
+        "input": 235,
+        "output": 1,
+        "ms": 105.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 338,
+        "output": 1,
+        "ms": 142.6
+      }
+    },
+    "queries-7": {
+      "a": {
+        "pick": "power",
+        "input": 239,
+        "output": 1,
+        "ms": 105.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 141.0
+      }
+    },
+    "queries-8": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 102.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 148.6
+      }
+    },
+    "queries-9": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 109.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 148.9
+      }
+    },
+    "queries-10": {
+      "a": {
+        "pick": "power",
+        "input": 239,
+        "output": 1,
+        "ms": 109.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 147.8
+      }
+    },
+    "queries-11": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 109.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 148.7
+      }
+    },
+    "queries-12": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 109.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 149.1
+      }
+    },
+    "queries-13": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 111.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 149.1
+      }
+    },
+    "queries-14": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 112.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 148.8
+      }
+    },
+    "queries-15": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 109.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 152.8
+      }
+    },
+    "queries-16": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 115.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 152.8
+      }
+    },
+    "queries-17": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 112.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 150.8
+      }
+    },
+    "queries-18": {
+      "a": {
+        "pick": "order_status",
+        "input": 234,
+        "output": 1,
+        "ms": 112.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 337,
+        "output": 1,
+        "ms": 149.5
+      }
+    },
+    "queries-19": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 113.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 150.2
+      }
+    },
+    "queries-20": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 112.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 148.7
+      }
+    },
+    "queries-21": {
+      "a": {
+        "pick": "order_status",
+        "input": 245,
+        "output": 1,
+        "ms": 115.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 348,
+        "output": 1,
+        "ms": 151.1
+      }
+    },
+    "queries-22": {
+      "a": {
+        "pick": "power",
+        "input": 244,
+        "output": 1,
+        "ms": 108.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 347,
+        "output": 1,
+        "ms": 140.3
+      }
+    },
+    "queries-23": {
+      "a": {
+        "pick": "order_status",
+        "input": 242,
+        "output": 1,
+        "ms": 113.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 345,
+        "output": 1,
+        "ms": 141.2
+      }
+    },
+    "queries-24": {
+      "a": {
+        "pick": "order_status",
+        "input": 240,
+        "output": 1,
+        "ms": 105.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 343,
+        "output": 1,
+        "ms": 140.9
+      }
+    },
+    "queries-25": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 139.1
+      }
+    },
+    "queries-26": {
+      "a": {
+        "pick": "order_status",
+        "input": 241,
+        "output": 1,
+        "ms": 104.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 344,
+        "output": 1,
+        "ms": 139.2
+      }
+    },
+    "queries-27": {
+      "a": {
+        "pick": "power",
+        "input": 239,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 138.9
+      }
+    },
+    "queries-28": {
+      "a": {
+        "pick": "order_status",
+        "input": 235,
+        "output": 1,
+        "ms": 103.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 338,
+        "output": 1,
+        "ms": 139.4
+      }
+    },
+    "queries-29": {
+      "a": {
+        "pick": "power",
+        "input": 232,
+        "output": 1,
+        "ms": 106.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 335,
+        "output": 1,
+        "ms": 141.6
+      }
+    },
+    "queries-30": {
+      "a": {
+        "pick": "power",
+        "input": 234,
+        "output": 1,
+        "ms": 103.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 337,
+        "output": 1,
+        "ms": 138.6
+      }
+    },
+    "queries-31": {
+      "a": {
+        "pick": "power",
+        "input": 234,
+        "output": 1,
+        "ms": 103.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 337,
+        "output": 1,
+        "ms": 142.1
+      }
+    },
+    "queries-32": {
+      "a": {
+        "pick": "power",
+        "input": 244,
+        "output": 1,
+        "ms": 110.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 347,
+        "output": 1,
+        "ms": 164.1
+      }
+    },
+    "queries-36": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 115.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 141.0
+      }
+    },
+    "queries-37": {
+      "a": {
+        "pick": "order_status",
+        "input": 244,
+        "output": 1,
+        "ms": 104.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 347,
+        "output": 1,
+        "ms": 151.3
+      }
+    },
+    "queries-38": {
+      "a": {
+        "pick": "power",
+        "input": 240,
+        "output": 1,
+        "ms": 123.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 343,
+        "output": 1,
+        "ms": 147.2
+      }
+    },
+    "queries-40": {
+      "a": {
+        "pick": "order_status",
+        "input": 242,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 345,
+        "output": 1,
+        "ms": 139.2
+      }
+    },
+    "fresh-1": {
+      "a": {
+        "pick": "power",
+        "input": 241,
+        "output": 1,
+        "ms": 122.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 344,
+        "output": 1,
+        "ms": 164.1
+      }
+    },
+    "fresh-2": {
+      "a": {
+        "pick": "power",
+        "input": 239,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 147.8
+      }
+    },
+    "fresh-3": {
+      "a": {
+        "pick": "power",
+        "input": 239,
+        "output": 1,
+        "ms": 122.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 147.2
+      }
+    },
+    "fresh-4": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 149.6
+      }
+    },
+    "fresh-5": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 122.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 146.2
+      }
+    },
+    "fresh-6": {
+      "a": {
+        "pick": "power",
+        "input": 240,
+        "output": 1,
+        "ms": 103.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 343,
+        "output": 1,
+        "ms": 142.4
+      }
+    },
+    "fresh-7": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 139.3
+      }
+    },
+    "fresh-8": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 139.9
+      }
+    },
+    "fresh-9": {
+      "a": {
+        "pick": "order_status",
+        "input": 246,
+        "output": 1,
+        "ms": 106.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 349,
+        "output": 1,
+        "ms": 144.4
+      }
+    },
+    "fresh-10": {
+      "a": {
+        "pick": "order_status",
+        "input": 243,
+        "output": 1,
+        "ms": 122.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 346,
+        "output": 1,
+        "ms": 149.2
+      }
+    },
+    "fresh-11": {
+      "a": {
+        "pick": "order_status",
+        "input": 245,
+        "output": 1,
+        "ms": 103.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 348,
+        "output": 1,
+        "ms": 140.1
+      }
+    },
+    "fresh-12": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 140.1
+      }
+    },
+    "fresh-13": {
+      "a": {
+        "pick": "power",
+        "input": 235,
+        "output": 1,
+        "ms": 105.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 338,
+        "output": 1,
+        "ms": 139.3
+      }
+    },
+    "fresh-14": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 139.7
+      }
+    },
+    "fresh-15": {
+      "a": {
+        "pick": "order_status",
+        "input": 245,
+        "output": 1,
+        "ms": 103.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 348,
+        "output": 1,
+        "ms": 152.9
+      }
+    },
+    "fresh-17": {
+      "a": {
+        "pick": "order_status",
+        "input": 239,
+        "output": 1,
+        "ms": 121.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 156.5
+      }
+    },
+    "fresh-18": {
+      "a": {
+        "pick": "order_status",
+        "input": 243,
+        "output": 1,
+        "ms": 103.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 346,
+        "output": 1,
+        "ms": 139.1
+      }
+    },
+    "paraphrases-1": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 141.2
+      }
+    },
+    "paraphrases-2": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 102.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 139.7
+      }
+    },
+    "paraphrases-3": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 103.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 139.7
+      }
+    },
+    "paraphrases-4": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 138.7
+      }
+    },
+    "paraphrases-5": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 103.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 140.2
+      }
+    },
+    "paraphrases-6": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 139.5
+      }
+    },
+    "paraphrases-7": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 141.4
+      }
+    },
+    "paraphrases-8": {
+      "a": {
+        "pick": "order_status",
+        "input": 235,
+        "output": 1,
+        "ms": 103.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 338,
+        "output": 1,
+        "ms": 139.3
+      }
+    },
+    "paraphrases-9": {
+      "a": {
+        "pick": "power",
+        "input": 239,
+        "output": 1,
+        "ms": 102.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 342,
+        "output": 1,
+        "ms": 140.1
+      }
+    },
+    "paraphrases-10": {
+      "a": {
+        "pick": "power",
+        "input": 236,
+        "output": 1,
+        "ms": 103.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 339,
+        "output": 1,
+        "ms": 139.3
+      }
+    },
+    "paraphrases-11": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 140.0
+      }
+    },
+    "paraphrases-12": {
+      "a": {
+        "pick": "power",
+        "input": 238,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 341,
+        "output": 1,
+        "ms": 139.5
+      }
+    },
+    "paraphrases-15": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 140.2
+      }
+    },
+    "paraphrases-16": {
+      "a": {
+        "pick": "power",
+        "input": 237,
+        "output": 1,
+        "ms": 103.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 340,
+        "output": 1,
+        "ms": 139.6
+      }
+    }
+  }
+}

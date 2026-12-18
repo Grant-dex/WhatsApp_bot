@@ -105,6 +105,7 @@ function insertReplyTemplate(index) {
   input.focus();
 }
 function toggleReplyTemplates() {
+  document.getElementById('agent-preview').hidden = true;
   const panel = document.getElementById('reply-template-panel');
   if (!panel) return;
   panel.hidden = !panel.hidden;
@@ -192,6 +193,8 @@ async function setCustomerTakeover(id, minutes) {
     if (!r || !r.ok) { uiAlert('设置失败：' + ((r && r.error) || '未知错误')); return; }
     if (activeConversationCustomer && activeConversationCustomer.id === Number(id)) {
       activeConversationCustomer.ai_paused_until = r.ai_paused_until;
+      const preview = document.getElementById('agent-preview');
+      if (preview) preview.hidden = true;
       const banner = document.getElementById('takeover-banner-slot');
       if (banner) banner.innerHTML = takeoverBannerHtml(activeConversationCustomer);
     }
@@ -240,13 +243,16 @@ async function selectCustomer(id) {
     <div id="takeover-banner-slot">${takeoverBannerHtml(c)}</div>
     <div class="chat-sync-state" id="chat-sync-state" role="status"></div>
     <div class="chat-messages" aria-label="最近 50 条对话记录">${renderChatMessages(d.conversations, c)}</div>
-    <div class="chat-input-area"><div class="composer-toolbar"><button class="btn btn-ghost btn-sm" id="reply-template-toggle" aria-expanded="false" onclick="toggleReplyTemplates()">${uiIcon('doc')} 快捷话术</button><span>最近 50 条记录</span></div>
+    <div class="chat-input-area"><div class="composer-toolbar"><button class="btn btn-ghost btn-sm" id="reply-template-toggle" aria-expanded="false" onclick="toggleReplyTemplates()">${uiIcon('doc')} 快捷话术</button><button class="btn btn-outline btn-sm" id="agent-button" onclick="previewAgentDraft(this, ${Number(id)})">售前 Agent 草稿</button></div>
+      <section class="reply-template-panel" id="agent-preview" aria-live="polite" hidden></section>
       <div id="reply-template-panel" class="reply-template-panel" hidden><div class="template-heading">插入英文草稿，发送前可修改</div>${replyTemplates.map((t, i) => `<button onclick="insertReplyTemplate(${i})"><strong>${t.label}</strong><span>${escapeHtml(t.text)}</span>${uiIcon('plus')}</button>`).join('')}</div>
       <textarea id="manual-msg" aria-label="撰写 WhatsApp 消息" placeholder="输入消息，或从快捷话术开始…" rows="3" oninput="onReplyInput(${Number(id)})" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();sendManual(${Number(id)})}"></textarea>
       <div class="composer-footer"><span id="draft-status" role="status">Ctrl / ⌘ + Enter 发送</span><button class="btn btn-primary" id="manual-send-btn" onclick="sendManual(${Number(id)})">${uiIcon('send')} 发送消息</button></div></div>`;
   document.getElementById('manual-msg').value = readReplyDraft(c);
   onReplyInput(Number(id));
   const messages = area.querySelector('.chat-messages');
+  messages.dataset.convSig = conversationMessagesSig(d.conversations);
+  messages.dataset.latest = d.conversations.at(-1)?.id || '';
   messages.scrollTop = messages.scrollHeight;
   if (context) {
     const tags = parseCustomerTags(c.tags);
@@ -288,6 +294,8 @@ async function refreshConversationMessages(id, gen) {
   if (!area) return;
   const sig = conversationMessagesSig(latest.conversations);
   if (area.dataset.convSig !== sig) {
+    document.getElementById('agent-preview').hidden = true;
+    area.dataset.latest = latest.conversations.at(-1)?.id || '';
     const atBottom = area.scrollTop + area.clientHeight >= area.scrollHeight - 36;
     const scroll = area.scrollTop;
     area.innerHTML = renderChatMessages(latest.conversations, latest.customer);
@@ -297,11 +305,79 @@ async function refreshConversationMessages(id, gen) {
   if (latest.customer && activeConversationCustomer && activeConversationCustomer.id === Number(id) &&
       latest.customer.ai_paused_until !== activeConversationCustomer.ai_paused_until) {
     activeConversationCustomer.ai_paused_until = latest.customer.ai_paused_until;
+    document.getElementById('agent-preview').hidden = true;
     const banner = document.getElementById('takeover-banner-slot');
     if (banner) banner.innerHTML = takeoverBannerHtml(activeConversationCustomer);
   }
   const sync = document.getElementById('chat-sync-state');
   if (sync) sync.textContent = '';
+}
+function agentPreviewHtml(result) {
+  const names = {search_specs: '查产品资料', order_status: '查客户订单', gas_rag_v4: '检索机组规格书', read_context: '读取已确认条件', collect_requirements: '整理选型条件'};
+  const tools = result.tools.map(t => names[t]).filter(Boolean).join(' → ');
+  const labels = {power:'功率', fuel:'气源', duty:'工况', frequency:'频率', model:'型号'};
+  const facts = Object.entries(result.context || {}).filter(([k]) => labels[k])
+    .map(([k,v]) => labels[k] + ' ' + escapeHtml(v)).join(' · ');
+  const changes = (result.changes || []).map(escapeHtml).join(' · ');
+  const controls = result.review_token
+    ? '<button type="button" class="btn btn-ghost btn-sm" id="agent-reject">驳回</button><button type="button" class="btn btn-outline btn-sm" id="agent-apply">批准并填入编辑框</button>'
+    : '<button class="btn btn-outline btn-sm" id="agent-apply">填入编辑框</button>';
+  const refs = result.sources.map(s => `<details open><summary>${escapeHtml(s.title)} · ${escapeHtml(s.id)}</summary><p>${escapeHtml(s.text)}</p></details>`).join('');
+  return `<div class="agent-head"><strong>${result.status === 'review' ? '待人工复核' : '需人工处理'}</strong>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('section').hidden=true">关闭</button></div>
+    ${facts ? `<p>${facts}</p>` : ''}${changes ? `<p>变更：${changes}</p>` : ''}
+    ${tools ? `<small>${tools}</small>` : ''}${result.draft ? `<p class="agent-text">${escapeHtml(result.draft)}</p>` : ''}
+    ${result.planner ? `<small>V7 · ${escapeHtml(result.planner.route)} · ${result.planner.fallback ? '已回退规则' : '请核对动作'}</small>` : ''}
+    ${result.trace_id ? `<small>执行编号 · ${escapeHtml(result.trace_id.slice(0,8))}</small>` : ''}
+    ${refs}<div class="agent-head"><small>${escapeHtml(result.reason)}</small>
+    ${result.status === 'review' ? controls : ''}</div>`;
+}
+async function previewAgentDraft(button, cid) {
+  const panel = document.getElementById('agent-preview');
+  const area = document.querySelector('.chat-messages');
+  const gen = convPollGeneration, latest = Number(area.dataset.latest);
+  if (!latest) return showToast('暂无待回复消息');
+  const current = () => panel.isConnected && !panel.hidden && gen === convPollGeneration &&
+    currentPage === 'conversations' && Number(area.dataset.latest) === latest;
+  document.getElementById('reply-template-panel').hidden = true;
+  document.getElementById('reply-template-toggle').setAttribute('aria-expanded', 'false');
+  panel.hidden = false;
+  panel.textContent = '正在核对会话与资料…';
+  await withButtonLock(button, async () => {
+    try {
+      const result = await post('/agent/draft/' + cid + '/' + latest, {}, 45000);
+      if (!current() || result.inbound_id !== latest) return;
+      panel.innerHTML = agentPreviewHtml(result);
+      const apply = panel.querySelector('#agent-apply');
+      const reject = panel.querySelector('#agent-reject');
+      const review = async decision => {
+        const input = document.getElementById('manual-msg');
+        const valid = () => current() && apply.isConnected && input?.isConnected && activeConversationCustomer?.id === cid;
+        if (!valid() || apply.disabled) return;
+        if (decision === 'approve' && input.value) return showToast('编辑框已有内容，请先保留或清空原稿');
+        apply.disabled = true;
+        if (reject) reject.disabled = true;
+        try {
+          const reply = result.review_token
+            ? await post('/agent/review/' + cid + '/' + latest, {token: result.review_token, decision}, 45000)
+            : result;
+          if (!valid()) return;
+          panel.hidden = true;
+          if (decision === 'reject') return showToast('已驳回草稿');
+          if (input.value) return showToast('编辑框已有新内容，未覆盖，请重新生成');
+          input.value = reply.draft;
+          onReplyInput(cid);
+          input.focus();
+        } catch (err) {
+          if (valid()) panel.textContent = err.message || '审核失败，请重新生成';
+        }
+      };
+      if (apply) apply.onclick = () => review('approve');
+      if (reject) reject.onclick = () => review('reject');
+    } catch (err) {
+      if (current()) panel.innerHTML = agentPreviewHtml({tools: [], sources: [], reason: err.message || '草稿生成失败'});
+    }
+  });
 }
 async function sendManual(cid) {
   const ta = document.getElementById('manual-msg'), customer = activeConversationCustomer;

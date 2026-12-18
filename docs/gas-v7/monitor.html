@@ -1,0 +1,213 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海外售前 · Agent 评测</title><style>
+body{background:#f2f6f5;margin:0}main{max-width:1200px;margin:auto;padding:26px 22px 44px}
+@media(max-width:620px){main{padding:16px 11px}}
+.gm {font:14px/1.55 system-ui,-apple-system,sans-serif;color:#183b39;--rule:#dae6e3;--accent:#087762;font-variant-numeric:tabular-nums}
+.gm * {box-sizing:border-box;min-width:0}
+.gm h1,.gm h3,.gm p{margin:0;letter-spacing:normal}
+.gm h1{font-size:clamp(22px,2.5vw,30px);line-height:1.4;margin:3px 0}
+.gm h3{font-size:16px;margin:0 0 9px}
+.gm p,.gm small{font-size:13px;color:#526f6c}
+.gm button,.gm select,.gm input{font:inherit;cursor:pointer;background:white;color:inherit;border:1px solid #c8dad6;border-radius:8px;padding:8px 12px;max-width:100%}
+.gm input{width:180px;cursor:text}
+.gm button:hover{border-color:var(--accent)}
+.gm .gm-primary{color:white;background:var(--accent);font-weight:600}
+.gm button:disabled,.gm[aria-busy=true] button{opacity:.5;cursor:default;pointer-events:none}
+.gm-line,.gm-filters,.gm-report{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gm-line:first-child>div>small{color:var(--accent);font-weight:700;letter-spacing:.07em}
+.gm-cards,.gm-grid,.gm-main{display:grid;gap:14px;margin-top:16px}
+.gm-cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px}
+.gm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gm-panel,.gm-list,.gm-detail{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:17px 19px;box-shadow:0 3px 8px #183b3904}
+.gm-cards strong{display:block;font-size:clamp(23px,2.3vw,32px);line-height:1.45;margin-bottom:3px;color:#103d37}
+.gm-cards .gm-panel:nth-child(2) strong{color:#087762}
+.gm-bar{display:grid;grid-template-columns:minmax(95px,auto) 1fr 22px;gap:9px;font-size:13px;align-items:center;margin:5px 0}
+.gm-bar b{text-align:right}
+.gm-track,.gm-fill{background:#edf4f2;height:7px;border-radius:6px}
+.gm-fill{background:#249783}
+.gm-grid .gm-panel:nth-child(2) .gm-fill{background:#d9964f}
+.gm-grid .gm-panel:last-child .gm-fill{background:#6087b2}
+.gm-report{margin:14px 0;background:#e0efea;padding:12px 18px;border-radius:10px;color:#185847;justify-content:flex-start;gap:12px 27px}
+.gm-report[hidden]{display:none}
+.gm-report small{margin-left:auto}
+.gm-toolbar{margin-top:22px}
+.gm-filters{justify-content:flex-start;gap:7px}
+.gm-main{grid-template-columns:minmax(0,1.4fr) minmax(310px,1fr);align-items:start;margin-top:10px}
+.gm-list{padding:0;max-height:424px;overflow:auto}
+.gm .gm-row{width:100%;display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr;align-items:center;text-align:left;gap:6px;padding:10px 15px;border:0;border-radius:0;border-bottom:1px solid var(--rule);font-size:13px}
+.gm-row>span:last-child{text-align:right}
+.gm-row small{display:block;font:12px/1.4 ui-monospace,monospace}
+.gm .gm-header{position:sticky;top:0;background:#f8fbfa;color:#55716c;font-weight:600}
+.gm button.gm-row:hover,.gm-row[aria-pressed=true]{background:#ecf7f3}
+.gm-row[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
+.gm-state{width:fit-content;color:#64716e;background:#f0f3f3;padding:3px 8px;border-radius:7px}
+.gm-approve{background:#ddf4eb;color:#136453}
+.gm-reject{background:#fbeae8;color:#ac4a39}
+.gm-handoff{background:#fff0dd;color:#945711}
+.gm-detail p{margin:5px 0 10px}
+.gm-step{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;margin:8px 0;padding:8px 0;border-bottom:1px solid var(--rule)}
+.gm-step b{color:var(--accent)}
+.gm-detail>.gm-filters{margin-bottom:8px}
+.gm-detail select{flex:1}
+@media(max-width:1100px){.gm-main{grid-template-columns:1fr}.gm-cards,.gm-grid{grid-template-columns:1fr 1fr}.gm-grid .gm-panel:first-child{grid-row:span 2}.gm-list{max-height:300px}}
+@media(max-width:620px){.gm-cards,.gm-grid{gap:8px}.gm-panel,.gm-detail{padding:12px}.gm-grid{grid-template-columns:1fr}.gm-grid .gm-panel:first-child{grid-row:auto}.gm .gm-row{font-size:12px;padding:9px 7px;gap:4px}.gm-state{padding:2px 4px}.gm-toolbar input{width:100%}.gm select{padding:8px}.gm-report{gap:5px 10px}.gm-report small{margin-left:0}.gm p,.gm small{font-size:12px}.gm-toolbar .gm-filters{width:100%}.gm-toolbar select{flex:1}.gm-row small{font-size:11px}}
+</style><nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:20px auto 0;max-width:1200px;padding:0 22px;font:600 15px system-ui"><a style="color:#155f56" href="demo.html">工具选择对比</a><a style="color:#155f56" href="monitor.html">会话与审批看板</a></nav><main></main><script>
+/* Same renderer for tenant monitoring and the standalone synthetic snapshot. */
+async function loadGasMonitor(el, seq) {
+  const query = () => get('/agent/monitor?limit=200');
+  const save = (row, tag) => post('/agent/monitor/' + encodeURIComponent(row.trace) + '/feedback',
+    {tag, revision:row.revision});
+  const data = await query();
+  if (isCurrentPageSeq(seq)) renderGasMonitor(el, data, query, save, () => isCurrentPageSeq(seq));
+}
+
+function renderGasMonitor(el, initial, query, save, current, benchmark) {
+  const names = {approve:'已批准',reject:'已驳回',handoff:'转人工',pending:'待审核',expired:'已过期',
+    replaced:'被新稿替换',stale:'已失效',clarify:'补问条件',candidate:'机组选型',answer:'规格问答',
+    order:'订单查询',mixed:'规格与订单联查',read_context:'读取会话记忆',extract_slots:'提取需求',
+    llm_plan:'模型规划',gas_rag_v4:'检索规格库',order_status:'查询客户订单',normal:'正常生成',exception:'工具异常',
+    policy:'联系意愿或商务边界',conflict:'需求冲突',catalog:'目录或参数不足',engineering:'需工程复核',other:'其他'};
+  let data = initial, selected = null, busy = false;
+  const node = (parent, tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+  const box = (p,c) => node(p,'div',undefined,c);
+  const select = (p,label,options) => {
+    const n=node(p,'select');
+    n.setAttribute('aria-label',label);
+    Object.entries(options).forEach(([key,title])=>n.add(new Option(title,key)));
+    return n;
+  };
+  const time = stamp => new Date(stamp*1000).toLocaleTimeString('zh-CN',{hour12:false});
+  const ms = t => t < 0.01 ? '<0.01 ms' : t.toFixed(2)+' ms';
+  const reason = r => r.reason==='order' ? '订单归属或数量' : names[r.reason];
+  el.replaceChildren();
+  const root=box(el,'gm'), head=box(root,'gm-line'), title=box(head);
+  node(title,'small',data.synthetic?'WHATSAPP    /    V6    ·    离线模拟':'WHATSAPP    /    V6');
+  node(title,'h1','Agent 运行与评测');
+  node(title,'p',data.synthetic?'模拟审批与反馈 · 修改只在本页生效，刷新数据可还原':'当前租户最近 '+data.limit+' 次预览 · 按生成时间倒序');
+  const refresh=node(head,'button','刷新数据','gm-primary');
+  const cards=box(root,'gm-cards'), breakdown=box(root,'gm-grid');
+  const report=box(root,'gm-report');
+  const toolbar=box(root,'gm-line gm-toolbar'), filters=box(toolbar,'gm-filters');
+  const outcome=select(filters,'审核状态',{'':'全部状态',...Object.fromEntries(
+    ['approve','reject','handoff','pending','expired','stale','replaced'].map(k=>[k,names[k]]))});
+  const tag=select(filters,'反馈筛选',{'':'全部反馈',unrated:'未标注',incorrect:'问题反馈',...data.labels});
+  const search=node(filters,'input');
+  search.placeholder='搜索编号或动作';search.setAttribute('aria-label',search.placeholder);
+  const status=node(toolbar,'span','');status.setAttribute('role','status');
+  const main=box(root,'gm-main'), list=box(main,'gm-list'), detail=box(main,'gm-detail');
+  const count=(rows,key)=>rows.reduce((m,r)=>{const k=r[key];if(k)m[k]=(m[k]||0)+1;return m;},{});
+  function bars(label,values,total,labels) {
+    const panel=box(breakdown,'gm-panel');
+    node(panel,'h3',label);
+    const pairs=Object.entries(values).sort((a,b)=>b[1]-a[1]);
+    if (!pairs.length) node(panel,'p','暂无记录');
+    pairs.forEach(([k,v])=>{
+      const line=box(panel,'gm-bar');
+      node(line,'span',labels[k]||k);
+      const bar=box(line,'gm-track');box(bar,'gm-fill').style.width=100*v/total+'%';
+      node(line,'b',v);
+    });
+  }
+  function overview(){
+    cards.replaceChildren();breakdown.replaceChildren();report.replaceChildren();
+    const {summary:s,rows}=data, o=s.outcomes;
+    const metric=(title,value,info)=>{
+      const panel=box(cards,'gm-panel');
+      node(panel,'small',title);node(panel,'strong',value);node(panel,'p',info);
+    };
+    metric('草稿预览',s.total,'待审核 '+(o.pending||0)+' · 已驳回 '+(o.reject||0));
+    metric('审核批准率',s.approval===null?'—':s.approval+'%',(o.approve||0)+' 批准 / '+s.reviewed+' 已审核');
+    metric('转人工',o.handoff||0,'其中工具异常 '+(s.reasons.exception||0));
+    metric('生成耗时 P95',s.p95===null?'—':ms(s.p95),'仅统计本地规划与工具调用');
+    bars('动作分布',count(rows,'action'),s.total,names);
+    bars('转人工原因',s.reasons,o.handoff,{...names,order:'订单归属或数量'});
+    const graded=rows.filter(r=>r.feedback);
+    bars('人工反馈 · '+graded.length+' 条',count(graded,'feedback'),graded.length,data.labels);
+    if (benchmark) {
+      node(report,'b','离线回归');
+      for (const [key,txt] of [['agent','多轮决策'],['queries','规格回归'],['fresh','补充题']]) {
+        const g=benchmark.groups[key];node(report,'span',txt+'  '+g.passed+' / '+g.total);
+      }
+      node(report,'small','固定合成样本 · 与审批指标分开计算');
+    } else report.hidden=true;
+  }
+  function draw(message=''){
+    const q=search.value.trim().toLowerCase();
+    const rows=data.rows.filter(r=>(!outcome.value||r.outcome===outcome.value)&&
+      (!tag.value||(tag.value==='unrated'?!r.feedback:tag.value==='incorrect'?r.feedback&&r.feedback!=='correct':r.feedback===tag.value))&&
+      (r.trace+' '+names[r.action]+' '+reason(r)).toLowerCase().includes(q));
+    status.textContent=(message?message+' · ':'')+rows.length+' 条';
+    const r=rows.find(x=>x.trace===selected)||rows[0]; selected=r?.trace;
+    list.replaceChildren();detail.replaceChildren();
+    const header=box(list,'gm-row gm-header');
+    ['时间 / 编号','动作','状态','耗时'].forEach(t=>node(header,'span',t));
+    if(!r){node(detail,'p',data.rows.length?'无匹配记录':'暂无 V6 预览记录。启用 V5 后生成一份草稿即可开始记录。');return;}
+    for(const x of rows){
+      const row=node(list,'button',undefined,'gm-row');
+      row.setAttribute('aria-pressed',x===r?'true':'false');
+      const t=box(row);node(t,'span',time(x.started));node(t,'small',x.trace.slice(0,8));
+      node(row,'span',names[x.action]);node(row,'span',names[x.outcome],'gm-state gm-'+x.outcome);
+      node(row,'span',ms(x.ms));
+      row.onclick=()=>{const pos=list.scrollTop;selected=x.trace;draw();list.scrollTop=pos;};
+    }
+    const top=box(detail,'gm-line');node(top,'h3','执行轨迹');node(top,'small',r.trace.slice(0,8));
+    node(detail,'p',new Date(r.started*1000).toLocaleString('zh-CN',{hour12:false})+' · '+reason(r));
+    r.steps.forEach((step,i)=>{
+      const line=box(detail,'gm-step');node(line,'b',String(i+1).padStart(2,'0'));
+      node(line,'span',(names[step.tool]||step.tool)+(step.ok?'':' · 异常'));
+      node(line,'small',ms(step.ms));
+      if (step.usage) {
+        const u=step.usage, cost=u.cost_usd==null?'未计价':'$'+u.cost_usd;
+        const tokens=u.metered ? u.input+' 输入 / '+u.output+' 输出 Token' : '用量不完整';
+        node(detail,'p','Prompt '+u.version.toUpperCase()+' · '+u.route+' · '+u.requests+' 次请求');
+        node(detail,'p',tokens+' · '+cost+(u.fallback?' · 规则回退 '+u.fallback:''));
+      }
+    });
+    node(detail,'p','规格引用 '+r.docs+' 条 · 订单引用 '+r.orders_count+' 条');
+    node(detail,'p',names[r.outcome]+(r.reviewed?' · '+time(r.reviewed):''));
+    node(detail,'h3','标注反馈');
+    const controls=box(detail,'gm-filters');
+    const choice=select(controls,'反馈标签',{'':'选择标签',...data.labels});
+    choice.value=r.feedback||'';
+    const btn=node(controls,'button','保存反馈','gm-primary');
+    btn.disabled=true;choice.onchange=()=>{btn.disabled=!choice.value||choice.value===r.feedback;};
+    btn.onclick=()=>update(r,choice.value);
+    node(detail,'small','标注不影响审批或发送。点击编号可切换记录。');
+  }
+  async function update(row,value){
+    if (busy) return;
+    busy=true;root.setAttribute('aria-busy','true');status.textContent='处理中…';
+    try{
+      if(row) await save(row,value);
+      const next=await query();
+      if(!current())return;
+      data=next;overview();draw(row?'反馈已保存':'已刷新');
+    }catch(err){if(current())status.textContent=err.message||'请刷新后重试';}
+    finally{busy=false;root.removeAttribute('aria-busy');}
+  }
+  refresh.onclick=()=>update();outcome.onchange=tag.onchange=search.oninput=()=>{list.scrollTop=0;draw();};
+  overview();draw();
+}
+
+const initial={"rows": [{"trace": "b8ebb808730ca96a8a28e9756b5c3d6c", "started": 1797602028.671032, "action": "answer", "outcome": "reject", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.027}, {"tool": "gas_rag_v4", "ok": true, "ms": 1.706}], "ms": 1.779, "docs": 1, "orders_count": 0, "reviewed": 1797602028.673907, "feedback": "wording", "revision": 1}, {"trace": "86cc7c567ba228793c68f54c0c2f8ad3", "started": 1797602028.667408, "action": "handoff", "outcome": "handoff", "reason": "policy", "steps": [{"tool": "read_context", "ok": true, "ms": 0.026}], "ms": 0.033, "docs": 0, "orders_count": 0, "reviewed": null, "feedback": null, "revision": 0}, {"trace": "d417f1ee872b3138f1dc1f5a36cb58b8", "started": 1797602028.665607, "action": "handoff", "outcome": "handoff", "reason": "order", "steps": [{"tool": "read_context", "ok": true, "ms": 0.027}, {"tool": "order_status", "ok": true, "ms": 0.028}], "ms": 0.07, "docs": 0, "orders_count": 0, "reviewed": null, "feedback": null, "revision": 0}, {"trace": "1821c32879846950144dea56bdf93827", "started": 1797602028.6636002, "action": "handoff", "outcome": "handoff", "reason": "conflict", "steps": [{"tool": "read_context", "ok": true, "ms": 0.053}, {"tool": "extract_slots", "ok": true, "ms": 0.003}], "ms": 0.199, "docs": 0, "orders_count": 0, "reviewed": null, "feedback": null, "revision": 0}, {"trace": "d00fe80a926cf00944bc22788cd593e9", "started": 1797602028.660608, "action": "clarify", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.027}, {"tool": "extract_slots", "ok": true, "ms": 0.004}], "ms": 0.057, "docs": 0, "orders_count": 0, "reviewed": 1797602028.661803, "feedback": null, "revision": 0}, {"trace": "a0b3f585716bd4ca53f4968be346578b", "started": 1797602028.6573, "action": "clarify", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.044}, {"tool": "extract_slots", "ok": true, "ms": 0.003}], "ms": 0.078, "docs": 0, "orders_count": 0, "reviewed": 1797602028.65852, "feedback": null, "revision": 0}, {"trace": "36c5285c7c9e4926bc838e843b09f695", "started": 1797602028.6523578, "action": "candidate", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.027}, {"tool": "extract_slots", "ok": true, "ms": 0.005}, {"tool": "gas_rag_v4", "ok": true, "ms": 1.839}], "ms": 1.919, "docs": 4, "orders_count": 0, "reviewed": 1797602028.655553, "feedback": null, "revision": 0}, {"trace": "e8cdc3e5cfa7e8b0c0521f9e1d56cd2e", "started": 1797602028.645581, "action": "answer", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.039}, {"tool": "gas_rag_v4", "ok": true, "ms": 1.499}], "ms": 1.575, "docs": 1, "orders_count": 0, "reviewed": 1797602028.648247, "feedback": null, "revision": 0}, {"trace": "68791d226df8268d18b7e58fa113f160", "started": 1797602028.6412, "action": "clarify", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.029}, {"tool": "extract_slots", "ok": true, "ms": 0.003}], "ms": 0.054, "docs": 0, "orders_count": 0, "reviewed": 1797602028.642432, "feedback": null, "revision": 0}, {"trace": "f72f1ab3b2bde7c2369bace52e20ffd3", "started": 1797602028.6380641, "action": "order", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.04}, {"tool": "order_status", "ok": true, "ms": 0.028}, {"tool": "extract_slots", "ok": true, "ms": 0.004}], "ms": 0.102, "docs": 0, "orders_count": 1, "reviewed": 1797602028.6393092, "feedback": null, "revision": 0}, {"trace": "cc96f060689b13bcfeffd546edb40ee2", "started": 1797602028.633098, "action": "answer", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.04}, {"tool": "extract_slots", "ok": true, "ms": 0.003}, {"tool": "gas_rag_v4", "ok": true, "ms": 1.574}], "ms": 1.658, "docs": 1, "orders_count": 0, "reviewed": 1797602028.636308, "feedback": "correct", "revision": 1}, {"trace": "48dfc7c994f0334df185a6e8440e8747", "started": 1797602028.6265411, "action": "candidate", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.04}, {"tool": "extract_slots", "ok": true, "ms": 0.005}, {"tool": "gas_rag_v4", "ok": true, "ms": 1.901}], "ms": 1.992, "docs": 4, "orders_count": 0, "reviewed": 1797602028.629745, "feedback": "correct", "revision": 1}, {"trace": "74a2bcf7f6f47699ce12b40521a3f835", "started": 1797602028.621655, "action": "clarify", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.027}, {"tool": "extract_slots", "ok": true, "ms": 0.007}], "ms": 0.079, "docs": 0, "orders_count": 0, "reviewed": 1797602028.622895, "feedback": null, "revision": 0}, {"trace": "45916c247f4667640afa5dc154683e54", "started": 1797602028.6196952, "action": "handoff", "outcome": "handoff", "reason": "policy", "steps": [{"tool": "read_context", "ok": true, "ms": 0.043}], "ms": 0.054, "docs": 0, "orders_count": 0, "reviewed": null, "feedback": null, "revision": 0}, {"trace": "90bf5b498498d883fb9f964cc556fa3f", "started": 1797602028.614363, "action": "mixed", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.042}, {"tool": "order_status", "ok": true, "ms": 0.04}, {"tool": "extract_slots", "ok": true, "ms": 0.004}, {"tool": "gas_rag_v4", "ok": true, "ms": 2.332}], "ms": 2.684, "docs": 1, "orders_count": 1, "reviewed": 1797602028.6179461, "feedback": "correct", "revision": 1}, {"trace": "770316a591679ebfbbed192544992fd5", "started": 1797602028.606393, "action": "candidate", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.044}, {"tool": "extract_slots", "ok": true, "ms": 0.005}, {"tool": "gas_rag_v4", "ok": true, "ms": 2.013}], "ms": 2.115, "docs": 4, "orders_count": 0, "reviewed": 1797602028.6098502, "feedback": "correct", "revision": 1}, {"trace": "2bad887d0856dbd7b000cb52e9dc16b4", "started": 1797602028.5986838, "action": "candidate", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.056}, {"tool": "extract_slots", "ok": true, "ms": 0.006}, {"tool": "gas_rag_v4", "ok": true, "ms": 2.901}], "ms": 3.024, "docs": 4, "orders_count": 0, "reviewed": 1797602028.602412, "feedback": "correct", "revision": 1}, {"trace": "51f392dabec7e5ab214b801d287bf391", "started": 1797602028.591928, "action": "clarify", "outcome": "approve", "reason": "normal", "steps": [{"tool": "read_context", "ok": true, "ms": 0.052}, {"tool": "extract_slots", "ok": true, "ms": 0.183}], "ms": 8.361, "docs": 0, "orders_count": 0, "reviewed": 1797602028.5937579, "feedback": null, "revision": 0}], "labels": {"correct": "\u5904\u7406\u6b63\u786e", "intent": "\u610f\u56fe\u8bef\u5224", "memory": "\u4e0a\u4e0b\u6587\u9519\u8bef", "retrieval": "\u68c0\u7d22\u9519\u8bef", "selection": "\u9009\u578b\u9519\u8bef", "order": "\u8ba2\u5355\u9519\u8bef", "handoff": "\u8f6c\u4eba\u5de5\u4e0d\u5f53", "wording": "\u8bdd\u672f\u9700\u8c03\u6574"}, "summary": {"total": 18, "reviewed": 14, "outcomes": {"reject": 1, "handoff": 4, "approve": 13}, "approval": 92.9, "p95": 8.361, "feedback": {"wording": 1, "correct": 5}, "reasons": {"policy": 2, "order": 1, "conflict": 1}}, "limit": 200, "synthetic": true};
+const report={"groups": {"agent": {"passed": 18, "total": 18}, "queries": {"passed": 40, "total": 40, "recall@1": 0.65, "recall@3": 0.95}, "fresh": {"passed": 18, "total": 18, "recall@1": 0.5, "recall@3": 1.0}}, "checks": {"dialog": true, "catalog": true, "top3": true, "no_new_misses": true}, "passes": true, "failures": [], "turns": [{"case": 1, "scenario": "\u4ece\u8be2\u76d8\u5230\u6539\u578b", "passed": true, "expected": "clarify"}, {"case": 2, "scenario": "\u4ece\u8be2\u76d8\u5230\u6539\u578b", "passed": true, "expected": "candidate"}, {"case": 3, "scenario": "\u4ece\u8be2\u76d8\u5230\u6539\u578b", "passed": true, "expected": "candidate"}, {"case": 4, "scenario": "\u4ece\u8be2\u76d8\u5230\u6539\u578b", "passed": true, "expected": "mixed"}, {"case": 5, "scenario": "\u4ece\u8be2\u76d8\u5230\u6539\u578b", "passed": true, "expected": "handoff"}, {"case": 6, "scenario": "\u82f1\u6587\u8be2\u76d8\u4e0e\u8ba2\u5355", "passed": true, "expected": "clarify"}, {"case": 7, "scenario": "\u82f1\u6587\u8be2\u76d8\u4e0e\u8ba2\u5355", "passed": true, "expected": "candidate"}, {"case": 8, "scenario": "\u82f1\u6587\u8be2\u76d8\u4e0e\u8ba2\u5355", "passed": true, "expected": "answer"}, {"case": 9, "scenario": "\u82f1\u6587\u8be2\u76d8\u4e0e\u8ba2\u5355", "passed": true, "expected": "order"}, {"case": 10, "scenario": "\u8865\u5168\u578b\u53f7", "passed": true, "expected": "clarify"}, {"case": 11, "scenario": "\u8865\u5168\u578b\u53f7", "passed": true, "expected": "answer"}, {"case": 12, "scenario": "\u9879\u76ee\u5207\u6362", "passed": true, "expected": "candidate"}, {"case": 13, "scenario": "\u9879\u76ee\u5207\u6362", "passed": true, "expected": "clarify"}, {"case": 14, "scenario": "\u6761\u4ef6\u51b2\u7a81", "passed": true, "expected": "clarify"}, {"case": 15, "scenario": "\u6761\u4ef6\u51b2\u7a81", "passed": true, "expected": "handoff"}, {"case": 16, "scenario": "\u591a\u7b14\u8ba2\u5355", "passed": true, "expected": "handoff"}, {"case": 17, "scenario": "\u62d2\u7edd\u8054\u7cfb", "passed": true, "expected": "handoff"}, {"case": 18, "scenario": "\u9a73\u56de\u8349\u7a3f", "passed": true, "expected": "answer"}]};
+let snapshot=structuredClone(initial),changed=false;
+async function query() {
+  if(!changed) snapshot=structuredClone(initial);
+  changed=false;
+  return snapshot;
+}
+async function save(row,tag){
+  row.feedback=tag;
+  row.revision++;
+  changed=true;
+}
+renderGasMonitor(document.querySelector('main'),snapshot,query,save,()=>true,report);
+</script></html>

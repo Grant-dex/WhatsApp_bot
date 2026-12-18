@@ -1,0 +1,4 @@
+# Separate Apple Silicon evaluation environment only
+mlx-lm==0.32.2
+mlx==0.32.5
+transformers==5.27.1

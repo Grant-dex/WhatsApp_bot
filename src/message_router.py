@@ -12,7 +12,7 @@ from typing import Optional
 from ai_reply import check_rate_limits, generate_reply, should_auto_reply
 from config import get_config
 from database import (
-    customer_ai_paused, ensure_followup_schedule, get_message_by_whatsapp_id,
+    customer_ai_paused, ensure_followup_schedule, get_connection, get_message_by_whatsapp_id,
     get_or_create_customer, save_message, set_customer_ai_pause,
 )
 from bot_state import is_paused
@@ -101,6 +101,16 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
     if is_paused():
         return {**base, "action": "ignore", "reason": "bot_paused",
                 "reply_blocked_by": "global_pause", "after_generation": True}
+
+    # A rep may have taken over or changed the contact during the model call.
+    fresh = get_connection().execute(
+        "SELECT status,ai_paused_until,phone FROM customers WHERE id=?", (customer["id"],)
+    ).fetchone()
+    if not fresh or fresh["status"] != "active" or fresh["phone"] != customer["phone"]:
+        return {**base, "action": "ignore", "reason": "contact_changed", "after_generation": True}
+    if customer_ai_paused(dict(fresh)):
+        return {**base, "action": "ignore", "reason": "human_takeover",
+                "reply_blocked_by": "human_takeover", "after_generation": True}
 
     # 5) The reply is only a pending outbound message at this point. The bridge
     #    sends it and posts /webhook/delivery; only that receipt may mark it sent.

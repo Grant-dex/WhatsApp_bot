@@ -1,0 +1,3 @@
+-r requirements-gas-v5.txt
+langgraph==1.3.4
+mcp==1.30.0

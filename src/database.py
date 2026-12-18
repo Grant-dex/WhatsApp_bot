@@ -140,6 +140,29 @@ CREATE TABLE IF NOT EXISTS lead_scores (
 );
 CREATE INDEX IF NOT EXISTS idx_lead_scores_segment ON lead_scores(segment);
 CREATE INDEX IF NOT EXISTS idx_lead_scores_score ON lead_scores(score DESC);
+CREATE TABLE IF NOT EXISTS gas_runs (
+    trace TEXT PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    inbound_id INTEGER NOT NULL,
+    started REAL NOT NULL,
+    expires REAL NOT NULL,
+    action TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    steps TEXT NOT NULL,
+    ms REAL NOT NULL,
+    docs INTEGER NOT NULL,
+    orders_count INTEGER NOT NULL,
+    reviewed REAL,
+    feedback TEXT,
+    revision INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_gas_runs_customer ON gas_runs(customer_id,outcome);
+CREATE TABLE IF NOT EXISTS gas_review (
+    customer_id INTEGER PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
+    pending TEXT,
+    approved TEXT
+);
 CREATE TABLE IF NOT EXISTS agent_decisions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER REFERENCES customers(id),

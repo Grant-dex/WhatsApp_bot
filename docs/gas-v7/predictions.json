@@ -1,0 +1,1169 @@
+{
+  "labels": "words",
+  "sha256": "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2",
+  "jobs": "d9b1fc0243dd503342584178f163b9668aee9e1a53c9d2f70181582b3cb5af71",
+  "results": {
+    "dialog-1": {
+      "a": {
+        "pick": "handoff",
+        "input": 255,
+        "output": 1,
+        "ms": 118.5
+      },
+      "b": {
+        "pick": "handoff",
+        "input": 358,
+        "output": 1,
+        "ms": 152.6
+      }
+    },
+    "dialog-2": {
+      "a": {
+        "pick": "combined",
+        "input": 263,
+        "output": 1,
+        "ms": 126.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 366,
+        "output": 1,
+        "ms": 165.5
+      }
+    },
+    "dialog-3": {
+      "a": {
+        "pick": "combined",
+        "input": 294,
+        "output": 1,
+        "ms": 143.5
+      },
+      "b": {
+        "pick": "combined",
+        "input": 397,
+        "output": 1,
+        "ms": 172.8
+      }
+    },
+    "dialog-4": {
+      "a": {
+        "pick": "combined",
+        "input": 296,
+        "output": 1,
+        "ms": 129.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 399,
+        "output": 1,
+        "ms": 173.1
+      }
+    },
+    "dialog-6": {
+      "a": {
+        "pick": "combined",
+        "input": 256,
+        "output": 1,
+        "ms": 222.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 161.8
+      }
+    },
+    "dialog-7": {
+      "a": {
+        "pick": "combined",
+        "input": 266,
+        "output": 1,
+        "ms": 121.5
+      },
+      "b": {
+        "pick": "combined",
+        "input": 369,
+        "output": 1,
+        "ms": 167.9
+      }
+    },
+    "dialog-8": {
+      "a": {
+        "pick": "combined",
+        "input": 289,
+        "output": 1,
+        "ms": 140.3
+      },
+      "b": {
+        "pick": "weight",
+        "input": 392,
+        "output": 1,
+        "ms": 180.8
+      }
+    },
+    "dialog-9": {
+      "a": {
+        "pick": "order_status",
+        "input": 289,
+        "output": 1,
+        "ms": 139.5
+      },
+      "b": {
+        "pick": "combined",
+        "input": 392,
+        "output": 1,
+        "ms": 180.7
+      }
+    },
+    "dialog-10": {
+      "a": {
+        "pick": "handoff",
+        "input": 249,
+        "output": 1,
+        "ms": 114.3
+      },
+      "b": {
+        "pick": "voltage",
+        "input": 352,
+        "output": 1,
+        "ms": 157.9
+      }
+    },
+    "dialog-11": {
+      "a": {
+        "pick": "combined",
+        "input": 257,
+        "output": 1,
+        "ms": 145.6
+      },
+      "b": {
+        "pick": "voltage",
+        "input": 360,
+        "output": 1,
+        "ms": 184.3
+      }
+    },
+    "dialog-12": {
+      "a": {
+        "pick": "combined",
+        "input": 253,
+        "output": 1,
+        "ms": 124.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 356,
+        "output": 1,
+        "ms": 176.4
+      }
+    },
+    "dialog-13": {
+      "a": {
+        "pick": "combined",
+        "input": 286,
+        "output": 1,
+        "ms": 134.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 389,
+        "output": 1,
+        "ms": 202.2
+      }
+    },
+    "dialog-14": {
+      "a": {
+        "pick": "combined",
+        "input": 252,
+        "output": 1,
+        "ms": 136.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 355,
+        "output": 1,
+        "ms": 170.1
+      }
+    },
+    "dialog-15": {
+      "a": {
+        "pick": "combined",
+        "input": 262,
+        "output": 1,
+        "ms": 132.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 365,
+        "output": 1,
+        "ms": 208.6
+      }
+    },
+    "dialog-16": {
+      "a": {
+        "pick": "handoff",
+        "input": 252,
+        "output": 1,
+        "ms": 116.9
+      },
+      "b": {
+        "pick": "handoff",
+        "input": 355,
+        "output": 1,
+        "ms": 170.5
+      }
+    },
+    "dialog-18": {
+      "a": {
+        "pick": "power",
+        "input": 252,
+        "output": 1,
+        "ms": 117.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 355,
+        "output": 1,
+        "ms": 157.3
+      }
+    },
+    "queries-1": {
+      "a": {
+        "pick": "power",
+        "input": 257,
+        "output": 1,
+        "ms": 114.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 152.2
+      }
+    },
+    "queries-2": {
+      "a": {
+        "pick": "handoff",
+        "input": 255,
+        "output": 1,
+        "ms": 107.0
+      },
+      "b": {
+        "pick": "voltage",
+        "input": 358,
+        "output": 1,
+        "ms": 152.1
+      }
+    },
+    "queries-3": {
+      "a": {
+        "pick": "handoff",
+        "input": 252,
+        "output": 1,
+        "ms": 104.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 355,
+        "output": 1,
+        "ms": 152.3
+      }
+    },
+    "queries-4": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 114.9
+      },
+      "b": {
+        "pick": "fuel",
+        "input": 360,
+        "output": 1,
+        "ms": 152.1
+      }
+    },
+    "queries-5": {
+      "a": {
+        "pick": "frequency",
+        "input": 259,
+        "output": 1,
+        "ms": 113.3
+      },
+      "b": {
+        "pick": "frequency",
+        "input": 362,
+        "output": 1,
+        "ms": 153.5
+      }
+    },
+    "queries-6": {
+      "a": {
+        "pick": "combined",
+        "input": 254,
+        "output": 1,
+        "ms": 105.3
+      },
+      "b": {
+        "pick": "weight",
+        "input": 357,
+        "output": 1,
+        "ms": 151.9
+      }
+    },
+    "queries-7": {
+      "a": {
+        "pick": "handoff",
+        "input": 258,
+        "output": 1,
+        "ms": 113.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 361,
+        "output": 1,
+        "ms": 154.2
+      }
+    },
+    "queries-8": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 113.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 152.6
+      }
+    },
+    "queries-9": {
+      "a": {
+        "pick": "weight",
+        "input": 255,
+        "output": 1,
+        "ms": 104.9
+      },
+      "b": {
+        "pick": "weight",
+        "input": 358,
+        "output": 1,
+        "ms": 152.9
+      }
+    },
+    "queries-10": {
+      "a": {
+        "pick": "frequency",
+        "input": 258,
+        "output": 1,
+        "ms": 114.5
+      },
+      "b": {
+        "pick": "frequency",
+        "input": 361,
+        "output": 1,
+        "ms": 151.8
+      }
+    },
+    "queries-11": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 113.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 152.8
+      }
+    },
+    "queries-12": {
+      "a": {
+        "pick": "fuel",
+        "input": 255,
+        "output": 1,
+        "ms": 105.5
+      },
+      "b": {
+        "pick": "fuel",
+        "input": 358,
+        "output": 1,
+        "ms": 151.5
+      }
+    },
+    "queries-13": {
+      "a": {
+        "pick": "handoff",
+        "input": 255,
+        "output": 1,
+        "ms": 104.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 358,
+        "output": 1,
+        "ms": 154.0
+      }
+    },
+    "queries-14": {
+      "a": {
+        "pick": "handoff",
+        "input": 255,
+        "output": 1,
+        "ms": 104.9
+      },
+      "b": {
+        "pick": "weight",
+        "input": 358,
+        "output": 1,
+        "ms": 152.5
+      }
+    },
+    "queries-15": {
+      "a": {
+        "pick": "combined",
+        "input": 255,
+        "output": 1,
+        "ms": 104.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 358,
+        "output": 1,
+        "ms": 153.9
+      }
+    },
+    "queries-16": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 113.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 151.8
+      }
+    },
+    "queries-17": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 122.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 187.1
+      }
+    },
+    "queries-18": {
+      "a": {
+        "pick": "combined",
+        "input": 253,
+        "output": 1,
+        "ms": 105.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 356,
+        "output": 1,
+        "ms": 151.2
+      }
+    },
+    "queries-19": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 117.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 152.0
+      }
+    },
+    "queries-20": {
+      "a": {
+        "pick": "combined",
+        "input": 256,
+        "output": 1,
+        "ms": 104.0
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 151.4
+      }
+    },
+    "queries-21": {
+      "a": {
+        "pick": "combined",
+        "input": 264,
+        "output": 1,
+        "ms": 115.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 367,
+        "output": 1,
+        "ms": 152.1
+      }
+    },
+    "queries-22": {
+      "a": {
+        "pick": "combined",
+        "input": 263,
+        "output": 1,
+        "ms": 114.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 366,
+        "output": 1,
+        "ms": 152.9
+      }
+    },
+    "queries-23": {
+      "a": {
+        "pick": "select_set",
+        "input": 261,
+        "output": 1,
+        "ms": 115.6
+      },
+      "b": {
+        "pick": "power",
+        "input": 364,
+        "output": 1,
+        "ms": 193.4
+      }
+    },
+    "queries-24": {
+      "a": {
+        "pick": "combined",
+        "input": 259,
+        "output": 1,
+        "ms": 115.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 362,
+        "output": 1,
+        "ms": 155.2
+      }
+    },
+    "queries-25": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 104.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 152.7
+      }
+    },
+    "queries-26": {
+      "a": {
+        "pick": "combined",
+        "input": 260,
+        "output": 1,
+        "ms": 113.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 363,
+        "output": 1,
+        "ms": 154.2
+      }
+    },
+    "queries-27": {
+      "a": {
+        "pick": "select_set",
+        "input": 258,
+        "output": 1,
+        "ms": 113.7
+      },
+      "b": {
+        "pick": "select_set",
+        "input": 361,
+        "output": 1,
+        "ms": 152.7
+      }
+    },
+    "queries-28": {
+      "a": {
+        "pick": "combined",
+        "input": 254,
+        "output": 1,
+        "ms": 105.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 357,
+        "output": 1,
+        "ms": 152.8
+      }
+    },
+    "queries-29": {
+      "a": {
+        "pick": "power",
+        "input": 251,
+        "output": 1,
+        "ms": 104.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 354,
+        "output": 1,
+        "ms": 196.1
+      }
+    },
+    "queries-30": {
+      "a": {
+        "pick": "handoff",
+        "input": 253,
+        "output": 1,
+        "ms": 105.9
+      },
+      "b": {
+        "pick": "combined",
+        "input": 356,
+        "output": 1,
+        "ms": 151.4
+      }
+    },
+    "queries-31": {
+      "a": {
+        "pick": "handoff",
+        "input": 253,
+        "output": 1,
+        "ms": 105.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 356,
+        "output": 1,
+        "ms": 154.2
+      }
+    },
+    "queries-32": {
+      "a": {
+        "pick": "handoff",
+        "input": 263,
+        "output": 1,
+        "ms": 115.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 366,
+        "output": 1,
+        "ms": 151.8
+      }
+    },
+    "queries-36": {
+      "a": {
+        "pick": "select_set",
+        "input": 255,
+        "output": 1,
+        "ms": 104.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 358,
+        "output": 1,
+        "ms": 153.5
+      }
+    },
+    "queries-37": {
+      "a": {
+        "pick": "combined",
+        "input": 263,
+        "output": 1,
+        "ms": 114.3
+      },
+      "b": {
+        "pick": "power",
+        "input": 366,
+        "output": 1,
+        "ms": 152.2
+      }
+    },
+    "queries-38": {
+      "a": {
+        "pick": "combined",
+        "input": 259,
+        "output": 1,
+        "ms": 113.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 362,
+        "output": 1,
+        "ms": 154.1
+      }
+    },
+    "queries-40": {
+      "a": {
+        "pick": "combined",
+        "input": 261,
+        "output": 1,
+        "ms": 115.2
+      },
+      "b": {
+        "pick": "combined",
+        "input": 364,
+        "output": 1,
+        "ms": 162.5
+      }
+    },
+    "fresh-1": {
+      "a": {
+        "pick": "handoff",
+        "input": 260,
+        "output": 1,
+        "ms": 143.1
+      },
+      "b": {
+        "pick": "weight",
+        "input": 363,
+        "output": 1,
+        "ms": 165.6
+      }
+    },
+    "fresh-2": {
+      "a": {
+        "pick": "handoff",
+        "input": 258,
+        "output": 1,
+        "ms": 113.9
+      },
+      "b": {
+        "pick": "power",
+        "input": 361,
+        "output": 1,
+        "ms": 152.7
+      }
+    },
+    "fresh-3": {
+      "a": {
+        "pick": "handoff",
+        "input": 258,
+        "output": 1,
+        "ms": 114.9
+      },
+      "b": {
+        "pick": "voltage",
+        "input": 361,
+        "output": 1,
+        "ms": 184.8
+      }
+    },
+    "fresh-4": {
+      "a": {
+        "pick": "power",
+        "input": 257,
+        "output": 1,
+        "ms": 125.7
+      },
+      "b": {
+        "pick": "voltage",
+        "input": 360,
+        "output": 1,
+        "ms": 152.2
+      }
+    },
+    "fresh-5": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 105.8
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 155.7
+      }
+    },
+    "fresh-6": {
+      "a": {
+        "pick": "handoff",
+        "input": 259,
+        "output": 1,
+        "ms": 113.2
+      },
+      "b": {
+        "pick": "weight",
+        "input": 362,
+        "output": 1,
+        "ms": 154.4
+      }
+    },
+    "fresh-7": {
+      "a": {
+        "pick": "fuel",
+        "input": 257,
+        "output": 1,
+        "ms": 114.8
+      },
+      "b": {
+        "pick": "fuel",
+        "input": 360,
+        "output": 1,
+        "ms": 152.0
+      }
+    },
+    "fresh-8": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 104.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 155.0
+      }
+    },
+    "fresh-9": {
+      "a": {
+        "pick": "combined",
+        "input": 265,
+        "output": 1,
+        "ms": 232.9
+      },
+      "b": {
+        "pick": "combined",
+        "input": 368,
+        "output": 1,
+        "ms": 153.6
+      }
+    },
+    "fresh-10": {
+      "a": {
+        "pick": "combined",
+        "input": 262,
+        "output": 1,
+        "ms": 112.4
+      },
+      "b": {
+        "pick": "power",
+        "input": 365,
+        "output": 1,
+        "ms": 148.6
+      }
+    },
+    "fresh-11": {
+      "a": {
+        "pick": "combined",
+        "input": 264,
+        "output": 1,
+        "ms": 111.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 367,
+        "output": 1,
+        "ms": 148.6
+      }
+    },
+    "fresh-12": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 102.1
+      },
+      "b": {
+        "pick": "combined",
+        "input": 359,
+        "output": 1,
+        "ms": 149.3
+      }
+    },
+    "fresh-13": {
+      "a": {
+        "pick": "handoff",
+        "input": 254,
+        "output": 1,
+        "ms": 102.3
+      },
+      "b": {
+        "pick": "weight",
+        "input": 357,
+        "output": 1,
+        "ms": 148.2
+      }
+    },
+    "fresh-14": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 112.6
+      },
+      "b": {
+        "pick": "handoff",
+        "input": 360,
+        "output": 1,
+        "ms": 149.1
+      }
+    },
+    "fresh-15": {
+      "a": {
+        "pick": "combined",
+        "input": 264,
+        "output": 1,
+        "ms": 113.1
+      },
+      "b": {
+        "pick": "combined",
+        "input": 367,
+        "output": 1,
+        "ms": 149.8
+      }
+    },
+    "fresh-17": {
+      "a": {
+        "pick": "combined",
+        "input": 258,
+        "output": 1,
+        "ms": 112.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 361,
+        "output": 1,
+        "ms": 151.3
+      }
+    },
+    "fresh-18": {
+      "a": {
+        "pick": "handoff",
+        "input": 262,
+        "output": 1,
+        "ms": 113.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 365,
+        "output": 1,
+        "ms": 149.4
+      }
+    },
+    "paraphrases-1": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 111.5
+      },
+      "b": {
+        "pick": "weight",
+        "input": 360,
+        "output": 1,
+        "ms": 151.0
+      }
+    },
+    "paraphrases-2": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 102.8
+      },
+      "b": {
+        "pick": "weight",
+        "input": 359,
+        "output": 1,
+        "ms": 150.2
+      }
+    },
+    "paraphrases-3": {
+      "a": {
+        "pick": "handoff",
+        "input": 255,
+        "output": 1,
+        "ms": 102.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 358,
+        "output": 1,
+        "ms": 150.1
+      }
+    },
+    "paraphrases-4": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 103.5
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 151.4
+      }
+    },
+    "paraphrases-5": {
+      "a": {
+        "pick": "handoff",
+        "input": 255,
+        "output": 1,
+        "ms": 103.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 358,
+        "output": 1,
+        "ms": 151.9
+      }
+    },
+    "paraphrases-6": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 103.2
+      },
+      "b": {
+        "pick": "power",
+        "input": 359,
+        "output": 1,
+        "ms": 148.8
+      }
+    },
+    "paraphrases-7": {
+      "a": {
+        "pick": "handoff",
+        "input": 257,
+        "output": 1,
+        "ms": 111.7
+      },
+      "b": {
+        "pick": "power",
+        "input": 360,
+        "output": 1,
+        "ms": 148.7
+      }
+    },
+    "paraphrases-8": {
+      "a": {
+        "pick": "handoff",
+        "input": 254,
+        "output": 1,
+        "ms": 101.9
+      },
+      "b": {
+        "pick": "weight",
+        "input": 357,
+        "output": 1,
+        "ms": 149.1
+      }
+    },
+    "paraphrases-9": {
+      "a": {
+        "pick": "handoff",
+        "input": 258,
+        "output": 1,
+        "ms": 112.4
+      },
+      "b": {
+        "pick": "weight",
+        "input": 361,
+        "output": 1,
+        "ms": 152.2
+      }
+    },
+    "paraphrases-10": {
+      "a": {
+        "pick": "combined",
+        "input": 255,
+        "output": 1,
+        "ms": 103.1
+      },
+      "b": {
+        "pick": "power",
+        "input": 358,
+        "output": 1,
+        "ms": 148.8
+      }
+    },
+    "paraphrases-11": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 103.1
+      },
+      "b": {
+        "pick": "handoff",
+        "input": 359,
+        "output": 1,
+        "ms": 151.8
+      }
+    },
+    "paraphrases-12": {
+      "a": {
+        "pick": "combined",
+        "input": 257,
+        "output": 1,
+        "ms": 111.2
+      },
+      "b": {
+        "pick": "combined",
+        "input": 360,
+        "output": 1,
+        "ms": 148.6
+      }
+    },
+    "paraphrases-15": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 101.7
+      },
+      "b": {
+        "pick": "handoff",
+        "input": 359,
+        "output": 1,
+        "ms": 149.6
+      }
+    },
+    "paraphrases-16": {
+      "a": {
+        "pick": "handoff",
+        "input": 256,
+        "output": 1,
+        "ms": 102.3
+      },
+      "b": {
+        "pick": "handoff",
+        "input": 359,
+        "output": 1,
+        "ms": 150.7
+      }
+    }
+  }
+}
