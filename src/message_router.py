@@ -66,6 +66,12 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
         return {**base, "action": "ignore", "reason": customer["status"],
                 "reply_blocked_by": "contact_status"}
 
+    from gas_tasks import review_only, enqueue
+    if review_only():
+        if not defer_reply and message_type=='text':
+            enqueue(customer['id'],inbound_id)
+        return {**base,'action':'ignore','reason':'agent_review_only'}
+
     # 3) Global pause suppresses automatic generation/sending, not storage.
     if is_paused():
         return {**base, "action": "ignore", "reason": "bot_paused",

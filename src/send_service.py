@@ -252,6 +252,9 @@ def _recheck_blocked(schedule_id: int, manual: bool,
 async def send_followup_now(schedule_id: int, *, manual: bool = False,
                             overrides: Optional[list[str]] = None) -> dict:
     """Send one schedule through the unified proactive path."""
+    from gas_tasks import review_only
+    if review_only() and not manual:
+        return {'ok':False,'status':'blocked','reason':'agent_review_only'}
     target = _fetch_schedule(schedule_id)
     if not target:
         return {"ok": False, "status": "not_found", "reason": "not_found",

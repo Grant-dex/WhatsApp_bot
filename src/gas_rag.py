@@ -124,6 +124,8 @@ def build(paths, dest, model):
                 rid = db.execute('INSERT INTO facts VALUES(?,?,?,?,?,?,?,?)',
                                  (*entry,vec.astype('<f4').tobytes())).lastrowid
                 db.execute('INSERT INTO words(rowid,text) VALUES(?,?)',(rid,entry[-1]))
+            from gas_wiki import compile_pages
+            compile_pages(db)
         os.replace(file,dest)
     return len(entries)
 

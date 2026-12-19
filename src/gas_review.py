@@ -55,6 +55,12 @@ def recompute(cid, initial, replay=None):
     try:
         from gas_agent import plan
         previous = gas_monitor.timed('read_context', memory, cid)
+        from gas_tasks import enabled
+        if enabled():
+            from gas_v8 import run
+            from gas_project import prior
+            previous=prior(cid,initial[0],previous)
+            return run(cid,initial[1],previous,replay=replay)
         version = os.getenv('GAS_V7_PROMPT','off')
         if replay is not None or version in ('a','b'):
             from gas_v7 import run
@@ -73,6 +79,13 @@ def audit(db, cid, mid, event, result):
                'VALUES(?,?,?,?)',(cid,'gas_v5_'+event,event,json.dumps(context)))
 
 
+def fingerprint(result):
+    if result.get('engine')=='v8':
+        # Tool order and retry count may differ during replay. Bind every presented fact.
+        return digest({k:v for k,v in result.items() if k not in ('tools','events')})
+    return digest(result)
+
+
 def prepare(cid, initial):
     result, steps, ms = gas_monitor.observe(recompute,cid,initial)
     planner = result.pop('planner', None)
@@ -86,13 +99,19 @@ def prepare(cid, initial):
     token = secrets.token_urlsafe(24)
     pending = None
     if result['status']=='review':
-        pending = json.dumps(dict(key=digest(token), inbound=mid, fingerprint=digest(result),
-                                  expires=expires,trace=trace,route=planner['route'] if planner else None))
+        pending = json.dumps(dict(key=digest(token), inbound=mid, fingerprint=fingerprint(result),
+                                  expires=expires,trace=trace,engine=result.get('engine'),
+                                  route=planner['route'] if planner else ('local' if result.get('engine')=='v8' else None)))
     with db_write() as db:
         if _snapshot(cid)!=initial:
             return STALE
         db.execute('INSERT INTO gas_review(customer_id,pending) VALUES(?,?) '
                    'ON CONFLICT(customer_id) DO UPDATE SET pending=excluded.pending',(cid,pending))
+        from gas_tasks import enabled,record
+        if enabled():
+            from gas_project import remember
+            remember(db,cid,mid,initial[1],result)
+            record(db,cid,mid,trace,result)
         gas_monitor.record(db,trace,cid,mid,result,steps,ms,expires)
         audit(db,cid,mid,result['status'],result)
     return dict(**result,inbound_id=mid,trace_id=trace,review_token=token if pending else None,
@@ -112,6 +131,9 @@ def decide(cid, mid, token, decision):
     if (pending['inbound']!=mid or pending['expires']<=time.time()
             or not secrets.compare_digest(pending['key'], digest(token))):
         return STALE
+    from gas_tasks import enabled,reviewed
+    if (pending.get('engine')=='v8')!=enabled():
+        return STALE
     # Never ask the model twice. Re-run only local reads bound to the preview.
     if pending.get('route'):
         result = recompute(cid,initial,replay=pending['route'])
@@ -128,7 +150,7 @@ def decide(cid, mid, token, decision):
         if not cursor.rowcount:
             return STALE
         if decision=='approve':
-            if digest(result)!=pending['fingerprint'] or result['status']!='review':
+            if fingerprint(result)!=pending['fingerprint'] or result['status']!='review':
                 gas_monitor.finish(db,pending.get('trace'),'stale')
                 audit(db,cid,mid,'stale',result)
                 return STALE
@@ -141,8 +163,10 @@ def decide(cid, mid, token, decision):
                         audit(db,cid,mid,'stale',result)
                         return STALE
             approved = dict(inbound=mid,body=digest(result['draft']),state=result['context'],
-                            expires=time.time()+MEMORY_SECONDS)
+                            expires=time.time()+MEMORY_SECONDS*(7 if enabled() else 1))
             db.execute('UPDATE gas_review SET approved=? WHERE customer_id=?',(json.dumps(approved),cid))
+        if enabled():
+            reviewed(db,cid,pending['trace'],decision,result)
         gas_monitor.finish(db,pending.get('trace'),decision)
         audit(db,cid,mid,decision,result)
     return dict(decision=decision,draft=result['draft'] if decision=='approve' else '')

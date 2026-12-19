@@ -37,7 +37,7 @@ jobs:
           curl --retry 2 -fsSL "$base/onnx/model_quantized.onnx" -o "$GAS_TEST_MODEL/model_quantized.onnx"
       - name: Run isolated tests
         run: |
-          python -m unittest discover -s tests -p 'test_gas_v[4567].py' -v
+          python -m unittest discover -s tests -p 'test_gas_v[45678].py' -v
           python -m unittest discover -s tests -p test_presales_agent.py -v
           python scripts/check_gas_mcp.py --model "$GAS_TEST_MODEL"
           node --test tests/js/ui-helpers.test.js

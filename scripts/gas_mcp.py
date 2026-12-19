@@ -23,9 +23,10 @@ def create_server(index, encoder):
 
     @server.tool()
     def select_set(fuel: Literal['biogas','natural gas','LPG'], duty: Literal['continuous','standby'],
-                   hz: Literal[50,60], kw: int = Field(ge=1,le=100000)) -> dict:
+                   kw: float = Field(gt=0,le=100000,allow_inf_nan=False), hz: Literal[50,60] | None = None) -> dict:
         """Filter a fixed catalog by fuel, service, output and frequency. Engineering review required."""
-        return answer(f'select {kw} kW {fuel} {duty} {hz} Hz',index,encoder)
+        freq = f' {hz} Hz' if hz else ''
+        return answer(f'select {kw} kW {fuel} {duty}{freq}',index,encoder)
 
     return server
 

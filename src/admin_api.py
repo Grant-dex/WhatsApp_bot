@@ -1770,3 +1770,35 @@ async def customer_orders(customer_id: int):
         (customer_id,)
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+# The workspace operates only on stored inbound IDs, within the authenticated tenant.
+@router.get('/agent/workspace')
+async def agent_workspace():
+    from gas_tasks import workspace
+    return JSONResponse(await asyncio.to_thread(workspace),headers={'Cache-Control':'no-store'})
+
+
+class WorkspaceAction(BaseModel):
+    trace: str = Field(pattern='^[a-f0-9]{32}$')
+    decision: Literal['approve','reject','accept_follow','cancel_follow']
+
+
+@router.post('/agent/workspace/{cid}/{mid}')
+async def agent_workspace_action(cid:int,mid:int,request:WorkspaceAction):
+    from gas_tasks import review,follow_decision
+    if request.decision in ('approve','reject'):
+        r=await asyncio.to_thread(review,cid,mid,request.trace,request.decision)
+    else:
+        r=await asyncio.to_thread(follow_decision,cid,request.trace,request.decision=='accept_follow')
+    return JSONResponse(r,status_code=409 if 'error' in r else 200,headers={'Cache-Control':'no-store'})
+
+
+@router.get('/agent/wiki/{code}')
+async def agent_wiki(code:str):
+    from gas_tasks import enabled,tenant_ready
+    from gas_wiki import page
+    index=get_data_dir()/'gas_v4.sqlite'
+    entry=await asyncio.to_thread(page,index,code) if enabled() and tenant_ready() and index.is_file() else None
+    return JSONResponse(entry or {'error':'该型号没有知识页'},status_code=200 if entry else 404,
+                        headers={'Cache-Control':'no-store'})

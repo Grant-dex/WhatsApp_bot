@@ -158,6 +158,14 @@ CREATE TABLE IF NOT EXISTS gas_runs (
     revision INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_gas_runs_customer ON gas_runs(customer_id,outcome);
+CREATE TABLE IF NOT EXISTS gas_project (
+    customer_id INTEGER PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
+    mid INTEGER NOT NULL, previous_mid INTEGER NOT NULL, prior TEXT NOT NULL, facts TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gas_tasks (
+    customer_id INTEGER PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
+    mid INTEGER NOT NULL, state TEXT NOT NULL, trace TEXT, result TEXT, due REAL
+);
 CREATE TABLE IF NOT EXISTS gas_review (
     customer_id INTEGER PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
     pending TEXT,

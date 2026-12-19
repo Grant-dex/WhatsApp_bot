@@ -403,6 +403,7 @@ async function loadPage(page) {
       case 'orders': await loadOrders(el, seq); break;
       case 'product-docs': await loadProductDocs(el, seq); break;
       case 'bridge': await loadBridge(el, seq); break;
+      case 'agent': await loadGasDesk(el, seq); break;
       case 'monitor': await loadGasMonitor(el, seq); break;
       case 'activity': await loadActivity(el, seq); break;
       case 'setup': await loadSetup(el, seq); break;

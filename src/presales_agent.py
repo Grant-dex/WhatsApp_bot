@@ -145,14 +145,21 @@ def plan_draft(customer_id: int, question: str) -> dict:
 def _snapshot(customer_id: int):
     db = get_connection()
     row = db.execute("SELECT status,ai_paused_until FROM customers WHERE id=?", (customer_id,)).fetchone()
-    if not row or row["status"] != "active" or not (is_paused() or customer_ai_paused(dict(row))):
+    from gas_tasks import enabled
+    if not row or row["status"] != "active" or not (enabled() or is_paused() or customer_ai_paused(dict(row))):
         return None
     rows = db.execute(
         "SELECT id,direction,status,message_type,content FROM conversations "
         "WHERE customer_id=? ORDER BY sent_at DESC,id DESC LIMIT 11", (customer_id,)
     ).fetchall()
+    boundary=0
+    if enabled() and rows:
+        from gas_project import turn
+        boundary=turn(db,customer_id,rows[0]['id'])
     pending = []
     for msg in rows:
+        if msg['id']<=boundary:
+            break
         if msg["direction"] != "inbound":
             break
         if msg["status"] != "received" or msg["message_type"] != "text" or len(pending) == 10:

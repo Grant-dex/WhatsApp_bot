@@ -59,7 +59,9 @@ const replyTemplates = [
   {label:'礼貌跟进', text:'Hello, I wanted to follow up on your generator project. Is there any additional technical information you need from us? I would be happy to help with the next step.'}
 ];
 
-function openConversation(id) {
+let agentDraftTransfer = null;
+function openConversation(id, approvedDraft=null) {
+  agentDraftTransfer = approvedDraft;
   selectedCustomerId = Number(id);
   conversationFilter = 'all'; conversationSearch = '';
   navigate('conversations');
@@ -253,6 +255,17 @@ async function selectCustomer(id) {
   const messages = area.querySelector('.chat-messages');
   messages.dataset.convSig = conversationMessagesSig(d.conversations);
   messages.dataset.latest = d.conversations.at(-1)?.id || '';
+  if (agentDraftTransfer && agentDraftTransfer.cid === Number(id)) {
+    const transfer=agentDraftTransfer;
+    agentDraftTransfer=null;
+    const input=document.getElementById('manual-msg');
+    if (input.value || String(transfer.latest)!==messages.dataset.latest) {
+      showToast('已有草稿或消息已更新，请返回工作台核对，未覆盖编辑框');
+    } else {
+      input.value=transfer.draft;
+      onReplyInput(Number(id));
+    }
+  }
   messages.scrollTop = messages.scrollHeight;
   if (context) {
     const tags = parseCustomerTags(c.tags);
@@ -313,7 +326,7 @@ async function refreshConversationMessages(id, gen) {
   if (sync) sync.textContent = '';
 }
 function agentPreviewHtml(result) {
-  const names = {search_specs: '查产品资料', order_status: '查客户订单', gas_rag_v4: '检索机组规格书', read_context: '读取已确认条件', collect_requirements: '整理选型条件'};
+  const names = {search_specs: '查产品资料', order_status: '查客户订单', gas_rag_v4: '检索机组规格书', mcp_select_set:'MCP 选型', mcp_lookup_spec:'MCP 查参数', wiki:'核对 Wiki', read_context: '读取已确认条件', collect_requirements: '整理选型条件'};
   const tools = result.tools.map(t => names[t]).filter(Boolean).join(' → ');
   const labels = {power:'功率', fuel:'气源', duty:'工况', frequency:'频率', model:'型号'};
   const facts = Object.entries(result.context || {}).filter(([k]) => labels[k])
@@ -327,7 +340,7 @@ function agentPreviewHtml(result) {
     <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('section').hidden=true">关闭</button></div>
     ${facts ? `<p>${facts}</p>` : ''}${changes ? `<p>变更：${changes}</p>` : ''}
     ${tools ? `<small>${tools}</small>` : ''}${result.draft ? `<p class="agent-text">${escapeHtml(result.draft)}</p>` : ''}
-    ${result.planner ? `<small>V7 · ${escapeHtml(result.planner.route)} · ${result.planner.fallback ? '已回退规则' : '请核对动作'}</small>` : ''}
+    ${result.planner ? `<small>${result.engine==='v8'?'V8':'V7'} · ${escapeHtml(result.planner.route)} · ${result.planner.fallback ? '已回退规则' : '请核对动作'}</small>` : ''}
     ${result.trace_id ? `<small>执行编号 · ${escapeHtml(result.trace_id.slice(0,8))}</small>` : ''}
     ${refs}<div class="agent-head"><small>${escapeHtml(result.reason)}</small>
     ${result.status === 'review' ? controls : ''}</div>`;

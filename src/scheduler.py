@@ -148,6 +148,9 @@ async def _run_followup_pass(label: str, inter_message_delay) -> dict:
     failed = 0
     blocked = 0
     try:
+        from gas_tasks import review_only, tick
+        if review_only():
+            return {'review_only':True,'planned':await asyncio.to_thread(tick)}
         # Re-read at execution time: the user may have switched the feature off
         # or paused the bot after the scheduler was created.
         if is_paused():

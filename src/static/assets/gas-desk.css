@@ -1,0 +1,15 @@
+.gd{--ink:#153733;--sea:#08695f;--edge:#dae4df;max-width:1480px;margin:auto;color:var(--ink);font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.gd *{box-sizing:border-box}.gd h1,.gd h2,.gd h3,.gd p{margin:0}.gd h1{font-size:29px;letter-spacing:-.04em}.gd h2{font-size:21px}.gd h3{font-size:15px;margin:24px 0 12px}.gd h3:first-child{margin-top:0}.gd small{color:#58716d;font-size:12px}.gd p{margin:8px 0;white-space:pre-wrap}
+.gd-head,.gd-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.gd-line{justify-content:flex-start}
+.gd-grid{display:grid;grid-template-columns:minmax(190px,23fr) minmax(0,50fr) minmax(225px,27fr);align-items:start;gap:16px}
+.gd-panel{padding:22px;background:white;border:1px solid var(--edge);border-radius:17px;min-width:0;box-shadow:0 4px 14px #1d493303}
+.gd button{color:var(--sea);font:600 13px system-ui;background:#fff;border:1px solid #cbdcd6;border-radius:9px;padding:9px 12px;cursor:pointer;text-align:left}
+.gd button:hover{background:#ebf7f1}.gd .gd-main,.gd .gd-main:hover{background:var(--sea);color:white}
+.gd .gd-row{display:block;width:100%;margin:6px 0;border-color:transparent;padding:13px;font-size:15px}.gd .gd-row.active{background:#e8f5ef;border-color:#c0e2d6}.gd-row small{display:block;margin-top:4px}.gd .gd-row p{color:#506a66;font-weight:400;font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gd-list{max-height:80vh;overflow:auto;padding:15px}.gd-list h3{padding-left:10px}.gd .gd-msg,.gd .gd-reply{background:#f3f5f7;padding:16px;border-radius:12px;margin:14px 0}.gd .gd-reply{background:#e5f5eb;color:#124438}
+.gd-tag,.gd-pill{padding:4px 9px;font-size:12px;border-radius:7px;background:#eff5f4}.gd-pill{background:#fff1d8;color:#86491b}
+.gd-step{border-left:2px solid #5fb39e;padding:2px 0 3px 14px;margin:10px 0;font-size:14px}.gd-step p{color:#58716d;margin:3px 0}.gd-aside .gd-head{padding:8px 0;border-bottom:1px solid var(--edge);font-size:13px}
+.gd textarea{width:100%;resize:vertical;font:inherit;padding:12px;border-radius:10px;border:1px solid #b4cfc5;margin-bottom:8px}.gd .gd-status{color:#956028;min-height:22px}
+[aria-busy=true] .gd{cursor:progress;pointer-events:none}
+@media(max-width:1100px){.gd-grid{grid-template-columns:1fr 2fr}.gd-aside{grid-column:2}}
+@media(max-width:720px){.gd-grid{display:block}.gd-panel{margin-bottom:12px;padding:15px}.gd-list{max-height:180px}.gd h1{font-size:24px}}

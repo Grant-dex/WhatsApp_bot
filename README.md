@@ -21,6 +21,12 @@
 
 ---
 
+## V8 · 海外售前 Agent 工作台
+
+[启动本地交互演示、查看接入说明和测试](docs/gas-v8/README.md)
+
+客户先提出 150 kW 沼气机组需求，随后把 60 Hz 改成 50 Hz。Agent 会保留其余条件，重新选型，通过 MCP 复核参数并显示产品 Wiki 和规格出处。销售在同一个页面处理新询盘、复核草稿、查看长期项目记忆和到期跟进。V8 默认关闭，演示使用合成数据，无需连接 WhatsApp。
+
 ## V7 · 燃气发电机组售前 Agent
 
 [查看评测结果与复跑方法](docs/gas-v7/README.md) · [对比 92 条询盘](docs/gas-v7/demo.html) · [会话与审批看板](docs/gas-v7/monitor.html)
