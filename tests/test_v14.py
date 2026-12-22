@@ -559,3 +559,16 @@ class StartCommandTests(unittest.TestCase):
         self.assertIn("WA_ALLOW_SIGNUP=0", lines)
         self.assertFalse([x for x in lines if x.startswith(("WA_DEMO=", "WHATSAPP_GAS_V5_MODEL="))])
         self.assertIn(f"ARGS src/web_main.py --port 8000 --data-dir {home / 'WhatsApp-Data'} --no-browser", lines)
+
+
+@unittest.skipUnless(find_spec("sklearn"), "需要 requirements-gas-v7.txt")
+class ForeignParameterTests(unittest.TestCase):
+    def test_named_parameter_is_found_without_help_from_vectors(self):
+        import numpy as np
+        import gas_rag
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gas_rag, "encode", lambda texts, _: np.ones((len(texts), 4), "float32") / 2):
+            index = Path(tmp) / "x.sqlite"
+            gas_rag.build([ROOT / "tests/fixtures/gas_v4/DemoSpec.pdf"], index, None)
+            for question, field in (("ما هو جهد BG-090؟", "Voltage"), ("كم وزن BG-090؟", "Dry weight"), ("¿Qué voltaje tiene BG-090?", "Voltage"), ("Peso do BG-090?", "Dry weight")):
+                got = gas_rag.answer(question, index, None)
+                self.assertEqual((got["action"], [s["field"] for s in got["sources"]]), ("answer", [field]), question)

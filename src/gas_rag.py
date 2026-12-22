@@ -25,6 +25,15 @@ ALIASES = {
     'Voltage': r'电压|volts?|voltage|voltaje|tension|spannung|tensão|جهد',
     'Dry weight': r'干重|重量|多重|heavy|weight|weigh|mass|peso|poids|pèse.{0,25}à vide|gewicht|وزن',
 }
+# 目录里只有英文参数名。客户用其他语言写出参数名时补上英文，不再只靠向量排名（不同 CPU 上名次会变）。
+FOREIGN = {
+    'Fuel': r'combustible|carburant|combustível|kraftstoff|وقود',
+    'Rated power': r'potencia|puissance|leistung|potência|قدرة',
+    'Duty': r'régime',
+    'Frequency': r'frecuencia|fréquence|frequenz|frequência|تردد',
+    'Voltage': r'voltaje|tension|spannung|tensão|جهد',
+    'Dry weight': r'peso|poids|pèse.{0,25}à vide|gewicht|وزن',
+}
 CODE = re.compile(r'(?<![a-z0-9])([a-z]{1,10})[-_]?(\d{2,6}[a-z]?)(?![a-z0-9_-])', re.I)
 FUELS = {'Natural gas': 'natural gas|天然气', 'Biogas': 'biogas|沼气', 'LPG': 'lpg|液化石油气'}
 DUTY = {'Continuous': 'continuous|prime continuous|连续|常用', 'Standby': 'standby|backup|备用'}
@@ -138,6 +147,7 @@ def rank(db, query, model, code=None):
     q = encode([query],model)[0]
     dense = sorted(rows,key=lambda r:float(np.frombuffer(r['vec'],dtype='<f4') @ q),reverse=True)
     terms = re.findall('[a-z0-9]+',query.casefold())
+    terms += [w for f, label in FOREIGN.items() if re.search(label,query.casefold()) for w in f.casefold().split()]
     ids = {r['rowid'] for r in rows}
     lex = [r[0] for r in db.execute('SELECT rowid FROM words WHERE words MATCH ? ORDER BY rank,rowid',
                                     (' OR '.join('"'+t+'"' for t in sorted(set(terms))),)) if r[0] in ids] if terms else []
