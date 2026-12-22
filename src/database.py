@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 
 _write_lock = threading.Lock()
 _conn_lock = threading.RLock()
-# 每个租户一个数据库文件，连接按路径缓存
-_conns: dict[str, sqlite3.Connection] = {}
+# 所有打开的连接，仅供 close_db 统一关闭
+_conns: set[sqlite3.Connection] = set()
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS customers (
@@ -337,34 +337,62 @@ def _reset_stale_quota_reservations(conn: sqlite3.Connection) -> None:
         pass
 
 
+def _open(path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(path, timeout=30.0, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=15000;")
+    conn.execute("PRAGMA foreign_keys=ON;")
+    return conn
+
+
+def _prepare(conn: sqlite3.Connection) -> None:
+    """建表和迁移。每个数据库文件在进程内只执行一次。"""
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.executescript(SCHEMA)
+    _apply_migrations(conn)
+    _reset_stale_quota_reservations(conn)
+    # Legacy one-off migrations retained for older databases.
+    try: conn.execute("ALTER TABLE orders ADD COLUMN currency TEXT DEFAULT 'USD'")
+    except sqlite3.Error: pass
+    try: conn.execute("ALTER TABLE customers ADD COLUMN email TEXT DEFAULT ''")
+    except sqlite3.Error: pass
+    # Per-customer human takeover: AI stays silent for this customer until then.
+    try: conn.execute("ALTER TABLE customers ADD COLUMN ai_paused_until TEXT")
+    except sqlite3.Error: pass
+    conn.commit()
+
+
+_local = threading.local()
+_prepared: set[str] = set()
+_epoch = 0  # close_db 之后加一，让各线程丢弃手里的旧连接
+_MAX_PER_THREAD = 16
+
+
 def get_connection() -> sqlite3.Connection:
-    """返回当前租户的连接（按数据库文件路径缓存，线程安全）。"""
-    cfg = get_config()
-    db_path = Path(cfg.database.path).resolve()
-    key = str(db_path)
-    with _conn_lock:
-        conn = _conns.get(key)
-        if conn is None:
-            db_path.parent.mkdir(parents=True, exist_ok=True)
-            conn = sqlite3.connect(str(db_path), timeout=30.0, check_same_thread=False)
-            conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA busy_timeout=15000;")
-            conn.execute("PRAGMA journal_mode=WAL;")
-            conn.execute("PRAGMA foreign_keys=ON;")
-            conn.executescript(SCHEMA)
-            _apply_migrations(conn)
-            _reset_stale_quota_reservations(conn)
-            # Legacy one-off migrations retained for older databases.
-            try: conn.execute("ALTER TABLE orders ADD COLUMN currency TEXT DEFAULT 'USD'")
-            except sqlite3.Error: pass
-            try: conn.execute("ALTER TABLE customers ADD COLUMN email TEXT DEFAULT ''")
-            except sqlite3.Error: pass
-            # Per-customer human takeover: AI stays silent for this customer until then.
-            try: conn.execute("ALTER TABLE customers ADD COLUMN ai_paused_until TEXT")
-            except sqlite3.Error: pass
-            conn.commit()
-            _conns[key] = conn
-        return conn
+    """返回当前租户在当前线程的连接。
+
+    以前所有线程共用一个连接。同时执行相同的 SQL 时，结果集会互相打断，
+    表现为偶发的 500，甚至读到别的查询的行。WAL 模式下每个线程各用各的
+    连接可以放心并发读；写入仍由 _write_lock 串行。
+    """
+    path = str(Path(get_config().database.path).resolve())
+    if getattr(_local, "epoch", None) != _epoch:
+        _local.epoch, _local.conns = _epoch, {}
+    conn = _local.conns.pop(path, None)
+    if conn is None:
+        with _conn_lock:
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            conn = _open(path)
+            if path not in _prepared:
+                _prepare(conn)
+                _prepared.add(path)
+            _conns.add(conn)
+        if len(_local.conns) >= _MAX_PER_THREAD:
+            stale = _local.conns.pop(next(iter(_local.conns)))
+            _conns.discard(stale)
+            stale.close()
+    _local.conns[path] = conn  # 放到末尾，最久没用的留在最前
+    return conn
 
 
 @contextmanager
@@ -384,13 +412,16 @@ def db_write():
 
 
 def close_db():
+    global _epoch
     with _conn_lock:
-        for conn in list(_conns.values()):
+        for conn in list(_conns):
             try:
                 conn.close()
             except sqlite3.Error:
                 pass
         _conns.clear()
+        _prepared.clear()
+        _epoch += 1
 
 
 def get_or_create_customer(phone: str, name: Optional[str] = None) -> dict:
@@ -891,7 +922,7 @@ def get_segment_counts() -> dict:
 
 # ── Agent Decision Log ───────────────────────────────────────────────────────────
 
-def log_agent_decision(customer_id: int, decision_type: str, reasoning: str = "",
+def log_agent_decision(customer_id: Optional[int], decision_type: str, reasoning: str = "",
                        context: str = "{}"):
     conn = get_connection()
     with _write_lock:

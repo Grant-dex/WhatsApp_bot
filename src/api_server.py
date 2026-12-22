@@ -8,9 +8,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from pages import STATIC, Assets, page
 from pydantic import BaseModel, Field
 import uvicorn
 
@@ -72,8 +73,9 @@ except Exception:
     pass
 
 app = FastAPI(title="WhatsApp Bot Internal API", lifespan=_lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=1200)  # 客户名单多时，手机上省流量
 # Expose application assets only, never design references or data directories.
-app.mount("/assets", StaticFiles(directory=Path(__file__).resolve().parent / "static" / "assets"), name="admin-assets")
+app.mount("/assets", Assets(directory=STATIC / "assets"), name="admin-assets")
 
 # ── 多租户认证 ──────────────────────────────────────────────────────────
 # 必须在应用启动前挂载：中间件按 cookie 解析 session，并把租户写进
@@ -264,7 +266,7 @@ async def receive_qr(data: dict, request: Request):
 @app.get("/health")
 async def health():
     try:
-        await asyncio.to_thread(lambda: _accounts.get_conn().execute("SELECT 1").fetchone())
+        await asyncio.to_thread(_accounts.count_users)
         return {"status": "ok"}
     except Exception as exc:
         logger.warning("Health probe degraded: %s", exc)
@@ -288,6 +290,12 @@ def _admin_html_path() -> Path:
 
 
 @app.get("/")
+async def console():
+    """V14 新控制台。旧版后台保留在 /classic。"""
+    return page("app.html")
+
+
+@app.get("/classic")
 async def admin_dashboard():
     admin_html = _admin_html_path()
     if admin_html.exists():
@@ -309,6 +317,8 @@ async def admin_dashboard():
 # Register admin API routes
 from admin_api import router as admin_router
 app.include_router(admin_router)
+from v14_api import router as v14_router
+app.include_router(v14_router)
 
 
 def run_api_server():

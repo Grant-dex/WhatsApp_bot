@@ -1,6 +1,11 @@
 # WhatsApp-bot 多租户服务端
 # 需要 Python（后端）+ Node（每个租户一个 WhatsApp bridge 进程）
-FROM node:22-bookworm-slim AS node
+FROM node:22-bookworm-slim AS bridge
+WORKDIR /bridge
+COPY bridge/package.json bridge/package-lock.json ./
+# 安装失败就让构建失败。以前这一步在没有 npm 的镜像里执行，错误被忽略，
+# 镜像能启动，但永远连不上 WhatsApp。
+RUN npm ci --omit=dev --no-audit --no-fund
 
 FROM python:3.12-slim
 
@@ -11,14 +16,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # 运行 bridge 需要 node
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=bridge /usr/local/bin/node /usr/local/bin/node
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
+# 需要售前助手时：docker compose build --build-arg AGENT=1，并把模型放进 data/ 目录
+ARG AGENT=0
+COPY requirements-gas-*.txt ./
+RUN if [ "$AGENT" = "1" ]; then pip install --no-cache-dir -r requirements-gas-v7.txt; fi
+
 COPY . .
-RUN npm --prefix bridge install --omit=dev --no-audit --no-fund \
-    && npm cache clean --force 2>/dev/null || true
+COPY --from=bridge /bridge/node_modules ./bridge/node_modules
 
 RUN useradd -m -u 10001 app \
     && mkdir -p /data \

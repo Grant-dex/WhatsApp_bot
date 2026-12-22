@@ -258,3 +258,27 @@ docker compose up -d --build
 | 点"启动连接"报缺少依赖 | 镜像构建时 `npm --prefix bridge install` 失败，进容器手动装 |
 | 二维码不显示 | 看 `data/tenants/<id>/logs/bridge.log`，常见是 WhatsApp 拒绝了机房 IP |
 | 其他用户看不到自己的数据 | 确认 URL 没被缓存成固定租户；退出重登一次 |
+
+## V14：上线前检查、备份与恢复
+
+```bash
+# 逐项检查配置，有必须修的问题时退出码为 1
+docker compose exec whatsapp-bot python scripts/preflight.py
+
+# 立即备份全部租户和账号库，并逐份打开校验
+docker compose exec whatsapp-bot python src/backup.py --data-dir /data
+
+# 校验某一份备份能不能用
+docker compose exec whatsapp-bot python src/backup.py --verify /data/backups/backup-xxx.zip
+```
+
+程序每晚 03:20 自动备份一次客户数据，每个租户保留 14 份，放在各自的 `backups/` 里。账号库只在运行上面的命令时备份。
+**备份和数据在同一块硬盘上，请再定期复制到别处**，否则硬盘坏了会一起丢。
+
+恢复一份备份：
+
+1. `docker compose stop`
+2. 解压备份，用里面的 `data/customers.db` 替换租户目录里的同名文件，并删除旁边的 `customers.db-wal` 和 `customers.db-shm`
+3. `docker compose start`，登录后重新填写 API Key，再扫码连接 WhatsApp
+
+备份不含 API Key 和 WhatsApp 登录状态，但含有客户电话和聊天内容，请当作敏感文件保管。

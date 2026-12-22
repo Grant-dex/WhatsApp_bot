@@ -25,11 +25,12 @@ async def check(model):
             async with ClientSession(read,write) as client:
                 await client.initialize()
                 names = {t.name for t in (await client.list_tools()).tools}
-                if names!={'lookup_spec','select_set'}:
+                if names!={'lookup_spec','select_set','list_models'}:
                     raise AssertionError(names)
                 for name,args,expected in [
                     ('lookup_spec',dict(model='NG-210S',field='voltage'),'480 V'),
                     ('select_set',dict(fuel='biogas',duty='continuous',kw=150,hz=60),'BG-180'),
+                    ('list_models',{},'BG-320'),
                     ('lookup_spec',dict(model='NG-999',field='frequency'),'handoff')]:
                     r=await client.call_tool(name,args)
                     if r.isError or expected not in str(r.content):

@@ -12,13 +12,17 @@ services:
     environment:
       TZ: Asia/Shanghai
       # 公网访问域名（经 Cloudflare Tunnel / 反向代理接入时用于同源校验）
-      WA_PUBLIC_ORIGIN: "https://bot.xueai88.xyz"
+      WA_PUBLIC_ORIGIN: "${WA_PUBLIC_ORIGIN:-https://bot.xueai88.xyz}"
       # 公网默认关闭自助注册：开放注册意味着任何人都能开租户、起 bridge 进程，
       # 并可能用到下方的平台级 LLM Key。需要开放时改成 1，并务必同时设置邀请码。
       WA_ALLOW_SIGNUP: "0"
       # WA_SIGNUP_CODE: "换成你自己的邀请码"
+      # 售前助手（可选）：构建时加 --build-arg AGENT=1，模型文件夹放到 ./data/model
+      # GAS_V8: "1"
+      # WHATSAPP_GAS_V5_MODEL: "/data/model"
       # 平台级默认 LLM Key（用户可在自己的 data/.env 里覆盖）
       # LLM_API_KEY: "sk-..."
+    mem_limit: 1g
     logging:
       driver: json-file
       options:

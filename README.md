@@ -27,6 +27,42 @@
 
 ---
 
+## V14 · 客户处理台
+
+![总览](docs/screenshots/v14-home.png)
+
+![处理台](docs/screenshots/v14-desk.png)
+
+**正式使用**（macOS / Linux，需要 Python 3.12+ 和 Node 20+）：
+
+```bash
+git clone https://github.com/Grant-dex/WhatsApp_bot.git
+cd WhatsApp_bot
+bash start.command
+```
+
+第一次打开时创建负责人账号，再到“设置”里扫码连接 WhatsApp。审核模式一直打开：不会自动回复客户，只有你点发送才会发出去。数据在 `~/WhatsApp-Data`，和程序分开，更新程序不影响数据。
+
+> WhatsApp 连接使用非官方的 Baileys，有被限制账号的风险。建议用单独的业务号码，不要群发。
+
+**先体验**：不需要 WhatsApp 或 API Key，数据是虚构的，关掉就清空。本机有 V8–V11 用过的向量模型时，会同时打开售前助手：
+
+```bash
+bash start-demo.command
+```
+
+- **售前助手（V9–V11）**：新消息先查资料、写好草稿，附机型对比和出处，由人核对后发送。目录和手册可以在网页上更新，资料有误可以提交审核。
+- **V12 CRM**：按“客户说清楚了什么、想不想买”分 A–D 级，每一分都能点回客户原话。阶段自动往前走，跟进节奏随级别变化，发送前由人确认。
+- **V13 运营**：分级自动评测（合成题 24 道盲测，新规则 22/24，旧打分 6/24）、告警、AI 费用统计和每日预算。
+- **V14 团队与部署**：负责人、管理员、销售、只读四种角色，邀请链接、操作记录、每晚备份和上线前检查。
+
+```bash
+bash self-check.command      # 按版本自检 V1–V14
+bash connect-claude.command  # 让 Claude 桌面版通过 MCP 查机型目录
+```
+
+[设计说明、验证结果和限制](docs/v14/README.md) · [从 V11 升级](docs/v14/MERGE.md)
+
 ## V8 · 海外售前 Agent 工作台
 
 [启动本地交互演示、查看接入说明和测试](docs/gas-v8/README.md)

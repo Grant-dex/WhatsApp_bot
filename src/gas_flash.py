@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 import httpx
 
 from gas_monitor import timed
@@ -37,6 +38,21 @@ def request(payload, *, prompt=PROMPT, limit=550, usage=None):
         raise RuntimeError('Missing DeepSeek configuration')
     if usage is not None:
         usage.update(requests=1, metered=False, input=0, output=0)
+    # V13: same daily budget and cost ledger as every other model call.
+    import llm_meter
+    feature='售前意图' if prompt is not PROMPT else '售前草稿'
+    llm_meter.guard(feature,MODEL)
+    started=time.monotonic()
+    try:
+        return _send(payload,prompt,limit,usage,key,feature,started)
+    except Exception as exc:
+        if not getattr(exc,'metered',False):
+            llm_meter.note(feature,MODEL,None,started,type(exc).__name__)
+        raise
+
+
+def _send(payload,prompt,limit,usage,key,feature,started):
+    import llm_meter
     with httpx.Client(timeout=20,trust_env=False,follow_redirects=False) as client:
         response=client.post(HOST+'/chat/completions',headers={'Authorization':'Bearer '+key},
             json=dict(model=MODEL,thinking={'type':'disabled'},max_tokens=limit,
@@ -46,9 +62,12 @@ def request(payload, *, prompt=PROMPT, limit=550, usage=None):
         body=response.json()
         if usage is not None and body.get('usage'):
             usage.update(metered=True,input=body['usage']['prompt_tokens'],output=body['usage']['completion_tokens'])
+        llm_meter.note(feature,MODEL,body.get('usage'),started)
         choice=body['choices'][0]
     if choice['finish_reason']!='stop' or choice['message'].get('tool_calls'):
-        raise ValueError('Incomplete reply')
+        exc=ValueError('Incomplete reply')
+        exc.metered=True
+        raise exc
     return choice['message']['content'].strip()
 
 
@@ -108,8 +127,8 @@ def enhance(v,question,previous,usage=None):
         v['flash_error']={401:'密钥无效',402:'余额不足',429:'请求过于频繁'}.get(exc.response.status_code,'接口请求失败')
     except httpx.HTTPError:
         v['flash_error']='连接超时或网络不可用'
-    except RuntimeError:
-        v['flash_error']='未配置 DeepSeek 密钥'
+    except RuntimeError as exc:
+        v['flash_error']='今天的 AI 预算已用完' if type(exc).__name__=='BudgetExceeded' else '未配置 DeepSeek 密钥'
     except Exception:
         v['flash_error']='回复未通过校验'
     else:

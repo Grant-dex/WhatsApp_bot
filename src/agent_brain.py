@@ -255,7 +255,7 @@ def daily_agent_workflow():
     plan = daily_plan()
 
     # Log summary
-    log_agent_decision(0, "daily_workflow",
+    log_agent_decision(None, "daily_workflow",
                        f"Morning workflow: {plan['summary']}. "
                        f"Cadences updated: {updated}. "
                        f"Dormant: {len(dormant)}. Hot-stale: {len(hot_stale)}.",

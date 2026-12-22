@@ -156,7 +156,7 @@ def tick(now=None):
     return count
 
 
-def workspace():
+def workspace(cid=None):
     if not enabled() or not tenant_ready():
         return dict(enabled=False,rows=[])
     from gas_project import read
@@ -174,7 +174,8 @@ def workspace():
             FROM gas_tasks t JOIN customers c ON c.id=t.customer_id
             JOIN conversations m ON m.id=t.mid AND m.customer_id=c.id
             LEFT JOIN gas_review r ON r.customer_id=t.customer_id
-            ORDER BY t.mid DESC LIMIT 150""").fetchall()
+            WHERE (? IS NULL OR t.customer_id=?)
+            ORDER BY t.mid DESC LIMIT 150""",(cid,cid)).fetchall()
         for r in data:
             if r['status']!='active':
                 continue

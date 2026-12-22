@@ -12,7 +12,9 @@ from gas_rag import CODE, answer
 
 
 def create_server(index, encoder):
-    server = FastMCP('gas-catalog')
+    server = FastMCP('gas-catalog', instructions=(
+        'Read-only catalog of gas generator sets. Quote values only from tool results and cite the source file and page. '
+        'Selections are a first screening and need engineering review. No prices, stock or delivery dates are available.'))
 
     @server.tool()
     def lookup_spec(model: str, field: Literal['power','voltage','frequency','fuel','duty','weight']) -> dict:
@@ -27,6 +29,16 @@ def create_server(index, encoder):
         """Filter a fixed catalog by fuel, service, output and frequency. Engineering review required."""
         freq = f' {hz} Hz' if hz else ''
         return answer(f'select {kw} kW {fuel} {duty}{freq}',index,encoder)
+
+    @server.tool()
+    def list_models() -> dict:
+        """List every catalog model with its published figures and source page. Use it to browse or compare models."""
+        import json
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(index.resolve().as_uri()+'?mode=ro',uri=True)) as db:
+            pages=[json.loads(r[0]) for r in db.execute('SELECT page FROM wiki ORDER BY code LIMIT 300')]
+        return {'count':len(pages),'models':[dict(model=p['code'],source=p['source'],**p['facts']) for p in pages]}
 
     return server
 

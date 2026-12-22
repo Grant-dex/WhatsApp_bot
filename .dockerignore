@@ -1,6 +1,7 @@
 # 构建上下文瘦身：只排除明确不需要的东西
 .git
 .venv
+.venv-demo
 data
 data-ui-test
 starry-night-flight
