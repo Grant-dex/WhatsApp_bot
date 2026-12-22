@@ -230,7 +230,7 @@ def answer(question, index, model):
         return clarify(cn,('机组型号','the exact model code'))
     # Only an explicit catalog label can rescue a miss outside the top three.
     picked = [r for i,r in enumerate(rows) if r['field'] in fields and
-              (i < 3 or FIELDS[r['field']] in q or r['field'].casefold() in q)]
+              (i < 3 or FIELDS[r['field']] in q or r['field'].casefold() in q or re.search(FOREIGN[r['field']],q))]
     if len(picked)!=len(fields):
         return result('handoff','缺少对应参数')
     text = code+' | '+'; '.join((FIELDS[r['field']] if cn else r['field'])+': '+r['value'] for r in picked)
