@@ -148,7 +148,7 @@ def _fetch_schedule(schedule_id: int) -> Optional[dict]:
     conn = get_connection()
     row = conn.execute(
         "SELECT fs.*, c.name, c.phone, c.company, c.notes, c.tags, "
-        "c.status AS customer_status, "
+        "c.status AS customer_status, c.ai_paused_until, "
         "COALESCE(ls.score, 0) AS score, COALESCE(ls.segment, 'new') AS segment, "
         "COALESCE(ls.signals, '{}') AS signals "
         "FROM follow_up_schedule fs JOIN customers c ON fs.customer_id=c.id "
@@ -169,6 +169,7 @@ def _fetch_schedule(schedule_id: int) -> Optional[dict]:
         "notes": data.get("notes"),
         "tags": data.get("tags"),
         "status": data.get("customer_status"),
+        "ai_paused_until": data.get("ai_paused_until"),
         "template": data.get("template"),
     }
     data["status"] = data.get("customer_status", "active")
@@ -251,6 +252,9 @@ def _recheck_blocked(schedule_id: int, manual: bool,
 async def send_followup_now(schedule_id: int, *, manual: bool = False,
                             overrides: Optional[list[str]] = None) -> dict:
     """Send one schedule through the unified proactive path."""
+    from gas_tasks import review_only
+    if review_only() and not manual:
+        return {'ok':False,'status':'blocked','reason':'agent_review_only'}
     target = _fetch_schedule(schedule_id)
     if not target:
         return {"ok": False, "status": "not_found", "reason": "not_found",

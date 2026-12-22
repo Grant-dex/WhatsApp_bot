@@ -28,6 +28,24 @@ jobs:
       - name: Run Python tests
         run: python -m pytest -q tests
 
+      - name: Check customer grading accuracy
+        run: python scripts/eval_v14.py
+
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t whatsapp-bot:ci .
+      - name: Start container and check it answers
+        run: |
+          docker run -d --name ci -p 127.0.0.1:8000:8000 whatsapp-bot:ci
+          docker exec ci test -d /app/bridge/node_modules
+          docker exec ci node --version
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:8000/health && exit 0; sleep 1; done
+          docker logs ci; exit 1
+
   node-tests:
     runs-on: ubuntu-latest
     steps:

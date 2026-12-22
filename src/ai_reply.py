@@ -39,7 +39,8 @@ def _get_client() -> OpenAI:
     with _client_lock:
         client = _clients.get(cache_key)
         if client is None:
-            client = OpenAI(api_key=api_key, base_url=base_url, timeout=30.0)
+            from llm_meter import metered
+            client = metered(OpenAI(api_key=api_key, base_url=base_url, timeout=30.0))
             _clients[cache_key] = client
         return client
 

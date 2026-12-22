@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-gas-v2.txt
+onnxruntime==1.32.0
+tokenizers==1.0.0

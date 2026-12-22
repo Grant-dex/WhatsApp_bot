@@ -1,0 +1,14 @@
+{
+ "engine": "V8 scoring_engine.score_customer",
+ "measured": "2026-12-21",
+ "dev": {
+  "total": 24,
+  "right": 7,
+  "accuracy": 0.2916666666666667
+ },
+ "holdout": {
+  "total": 24,
+  "right": 6,
+  "accuracy": 0.25
+ }
+}

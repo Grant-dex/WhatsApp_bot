@@ -23,6 +23,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 
 import accounts
 import cf_access
+import team
 import tenancy
 from tenancy import Tenant
 
@@ -31,7 +32,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # 不需要登录就能访问的路径
-_PUBLIC_EXACT = {"/login", "/health", "/favicon.ico", "/robots.txt"}
+_PUBLIC_EXACT = {"/login", "/join", "/health", "/favicon.ico", "/robots.txt"}
 _PUBLIC_PREFIXES = ("/assets/", "/api/auth/")
 
 _ALLOW_SIGNUP = os.getenv("WA_ALLOW_SIGNUP", "1") not in ("0", "false", "no")
@@ -257,6 +258,45 @@ async def register(request: Request):
     return resp
 
 
+@router.get("/join")
+async def join_page():
+    from pages import page
+    return page("join.html")
+
+
+@router.post("/api/auth/invite")
+async def invite_info(request: Request):
+    # 用 POST 传邀请码，避免它出现在访问日志里
+    body = await request.json()
+    item = await asyncio.to_thread(team.check_invite, str(body.get("token") or ""))
+    if not item:
+        return JSONResponse({"error": "邀请链接已失效，请让负责人重新发一个"}, status_code=404)
+    owner = accounts.get_user(item["owner_id"])
+    return {"role": team.ROLES[item["role"]], "inviter": owner["email"] if owner else ""}
+
+
+@router.post("/api/auth/join")
+async def join_team(request: Request):
+    if not _origin_ok(request):
+        return JSONResponse({"error": "bad origin"}, status_code=403)
+    key = (_client_ip(request), "join")
+    if _check_rate_limit(key):
+        return JSONResponse({"error": "尝试次数过多，请稍后再试"}, status_code=429)
+    body = await request.json()
+    try:
+        user = await asyncio.to_thread(team.join, str(body.get("token") or ""),
+                                       str(body.get("email") or ""), str(body.get("password") or ""))
+    except ValueError as exc:
+        _record_failure(key)
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    token = await asyncio.to_thread(accounts.create_session, user["id"], _client_ip(request),
+                                    request.headers.get("user-agent", ""))
+    logger.info("[auth] 成员加入团队 %s", user["email"])
+    resp = JSONResponse({"ok": True})
+    _set_session_cookie(resp, token, request)
+    return resp
+
+
 @router.post("/api/auth/login")
 async def login(request: Request):
     if not _origin_ok(request):
@@ -391,13 +431,30 @@ async def middleware(request: Request, call_next):
             target += "?next=" + quote(path)
         return RedirectResponse(target, status_code=302)
 
+    # V14：同事登录后使用负责人的数据，并按角色放行
+    try:
+        session, actor = await asyncio.to_thread(team.resolve, session)
+    except PermissionError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=403)
+    if not team.allowed(actor.role, request.method, path):
+        return JSONResponse({"error": f"你的角色是“{team.ROLES[actor.role]}”，没有这项操作的权限"}, status_code=403)
+    if request.method not in ("GET", "HEAD", "OPTIONS") and not _origin_ok(request):
+        return JSONResponse({"error": "bad origin"}, status_code=403)
+
     data_dir = Path(session["data_dir"])
     data_dir.mkdir(parents=True, exist_ok=True)
     tenant = Tenant(user_id=session["user_id"], email=session["email"], data_dir=data_dir)
     cv_token = tenancy.set_current(tenant)
+    actor_token = team.set_current(actor)
     try:
         response = await call_next(request)
+        if path.startswith("/admin/api/") and request.method not in ("GET", "HEAD", "OPTIONS"):
+            try:
+                await asyncio.to_thread(team.audit, actor, request.method, path, response.status_code < 400)
+            except Exception:
+                logger.warning("写操作记录失败", exc_info=True)
     finally:
+        team.reset_current(actor_token)
         tenancy.reset_current(cv_token)
     if new_token:
         _set_session_cookie(response, new_token, request)

@@ -123,7 +123,8 @@ def _start_owner_bridge(_api_port: int) -> None:
     import bridge_manager
     from tenancy import Tenant
 
-    users = accounts.list_users()
+    import team
+    users = team.tenant_users()
     owner = next((u for u in users if u.get("is_owner")), users[0] if users else None)
     if not owner:
         logger.warning("尚无账号，跳过 --with-bridge")

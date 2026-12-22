@@ -1,0 +1,47 @@
+name: Gas agent regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements*.txt'
+      - '.github/workflows/gas-eval.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Select temporary model directory
+        run: echo "GAS_TEST_MODEL=$RUNNER_TEMP/minilm" >> "$GITHUB_ENV"
+      - name: Install evaluation dependencies
+        run: python -m pip install -r requirements-gas-v7.txt
+      - name: Fetch pinned local encoder
+        run: |
+          mkdir -p "$GAS_TEST_MODEL"
+          base=https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/resolve/2c4055b12046f11709e9df2c122e59ffbdc2f900
+          curl --retry 2 -fsSL "$base/tokenizer.json" -o "$GAS_TEST_MODEL/tokenizer.json"
+          curl --retry 2 -fsSL "$base/onnx/model_quantized.onnx" -o "$GAS_TEST_MODEL/model_quantized.onnx"
+      - name: Run isolated tests
+        run: |
+          export PYTHONPATH=src
+          python -m unittest discover -s tests -p 'test_gas_v*.py' -v
+          python -m unittest discover -s tests -p test_v14.py -v
+          python -m unittest discover -s tests -p test_presales_agent.py -v
+          python scripts/check_gas_mcp.py --model "$GAS_TEST_MODEL"
+          node --test tests/js/ui-helpers.test.js
+      - name: Check fixed conversation and catalog cases
+        run: python scripts/eval_gas_v6.py --model "$GAS_TEST_MODEL" --out benchmark

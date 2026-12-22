@@ -46,10 +46,11 @@ def _get_tenant_lock() -> threading.Lock:
 
 def _iter_tenants() -> Iterator[Optional[Tenant]]:
     """依次产出已注册用户；一个都没注册时退回无租户模式跑一次。"""
-    import accounts
+    import team
 
     try:
-        users = accounts.list_users()
+        # 团队成员共用负责人的数据目录，不能再单独跑一遍
+        users = [u for u in team.tenant_users() if u.get("status", "active") == "active"]
     except Exception:
         logger.exception("读取账号列表失败，退回单租户模式")
         users = []
@@ -148,6 +149,9 @@ async def _run_followup_pass(label: str, inter_message_delay) -> dict:
     failed = 0
     blocked = 0
     try:
+        from gas_tasks import review_only, tick
+        if review_only():
+            return {'review_only':True,'planned':await asyncio.to_thread(tick)}
         # Re-read at execution time: the user may have switched the feature off
         # or paused the bot after the scheduler was created.
         if is_paused():
@@ -223,11 +227,33 @@ def run_check_followups():
     _run_for_tenants_parallel(_check_followups_once)
 
 
+def _prepare_drafts_once():
+    from gas_tasks import enabled, tick
+    lock = _get_tenant_lock()
+    if not enabled() or not lock.acquire(blocking=False):
+        return
+    try:
+        tick()
+    except Exception:
+        logger.exception("准备售前草稿失败")
+    finally:
+        lock.release()
+
+
+def run_prepare_drafts():
+    """新消息进来后尽快备好草稿。只准备，不发送。"""
+    _run_for_tenants_parallel(_prepare_drafts_once)
+
+
 def start_scheduler():
     config = get_config()
     scheduler = BackgroundScheduler(timezone=config.app.timezone)
     scheduler.add_job(run_check_followups, trigger=IntervalTrigger(minutes=config.scheduler.followup_check_interval_minutes),
                       id="followup_check", replace_existing=True)
+    from gas_tasks import review_only
+    if review_only():
+        scheduler.add_job(run_prepare_drafts, trigger=IntervalTrigger(seconds=20), id="prepare_drafts",
+                          max_instances=1, coalesce=True, replace_existing=True)
     scheduler.add_job(
         _wal_checkpoint,
         trigger=IntervalTrigger(minutes=30),
@@ -245,6 +271,11 @@ def start_scheduler():
         trigger=IntervalTrigger(hours=24, start_date=f"{datetime.now().strftime('%Y-%m-%d')} 08:00:00"),
         id="daily_agent_workflow", replace_existing=True
     )
+    scheduler.add_job(
+        run_nightly_ops,
+        trigger=IntervalTrigger(hours=24, start_date=f"{datetime.now().strftime('%Y-%m-%d')} 03:20:00"),
+        id="nightly_ops", replace_existing=True
+    )
     scheduler.start()
     logger.info(f"Scheduler started: every {config.scheduler.followup_check_interval_minutes}min "
                 f"+ daily agent workflow at 08:00 + daily auto-batch at 10:00 "
@@ -260,6 +291,18 @@ def _daily_agent_workflow_once():
 def run_daily_agent_workflow():
     """每个租户各跑一次每日 agent 工作流。"""
     _run_for_tenants(_daily_agent_workflow_once)
+
+
+def _nightly_ops_once():
+    """每晚备份一次，并跑一遍分级评测。"""
+    import backup
+    import ops
+    backup.run(Path(get_config().database.path).resolve().parent.parent, get_config().database.path)
+    ops.evaluate_and_save()
+
+
+def run_nightly_ops():
+    _run_for_tenants(_nightly_ops_once)
 
 
 async def auto_batch_push():

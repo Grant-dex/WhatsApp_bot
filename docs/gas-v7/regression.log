@@ -1,0 +1,104 @@
+test_ambiguity_and_exact_codes (test_gas_v4.CatalogTests.test_ambiguity_and_exact_codes) ... site-packages/PyPDF2/__init__.py:21: DeprecationWarning: PyPDF2 is deprecated. Please move to the pypdf library instead.
+  warnings.warn(
+2026-12-18 22:53:38.781 Python[29789:3042960] 2026-12-18 22:53:38.781887 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+ok
+test_excel_parser_with_minimal_ooxml_stream (test_gas_v4.CatalogTests.test_excel_parser_with_minimal_ooxml_stream) ... ok
+test_preview_route_is_read_only_and_scoped (test_gas_v4.CatalogTests.test_preview_route_is_read_only_and_scoped) ... ok
+test_reject_missing_units_and_formulas (test_gas_v4.CatalogTests.test_reject_missing_units_and_formulas) ... ok
+test_transactional_conflict (test_gas_v4.CatalogTests.test_transactional_conflict) ... ok
+test_approval_rechecks_order (test_gas_v5.AgentV5Tests.test_approval_rechecks_order) ... ok
+test_atomic_review (test_gas_v5.AgentV5Tests.test_atomic_review) ... ok
+test_clarify_and_resolve_missing_model (test_gas_v5.AgentV5Tests.test_clarify_and_resolve_missing_model) ... ok
+test_collect_correct_and_follow_up (test_gas_v5.AgentV5Tests.test_collect_correct_and_follow_up) ... ok
+test_conflicting_condition (test_gas_v5.AgentV5Tests.test_conflicting_condition) ... ok
+test_different_contact (test_gas_v5.AgentV5Tests.test_different_contact) ... ok
+test_english_reopen_db (test_gas_v5.AgentV5Tests.test_english_reopen_db) ... ok
+test_expired_memory (test_gas_v5.AgentV5Tests.test_expired_memory) ... ok
+test_french_weight (test_gas_v5.AgentV5Tests.test_french_weight) ... ok
+test_missing_or_multiple_orders (test_gas_v5.AgentV5Tests.test_missing_or_multiple_orders) ... ok
+test_missing_tenant_config_blocks_global_fallback (test_gas_v5.AgentV5Tests.test_missing_tenant_config_blocks_global_fallback) ... ok
+test_new_project (test_gas_v5.AgentV5Tests.test_new_project) ... ok
+test_no_confirmation_no_carry_over (test_gas_v5.AgentV5Tests.test_no_confirmation_no_carry_over) ... ok
+test_policy (test_gas_v5.AgentV5Tests.test_policy) ... ok
+test_reject_and_supersede (test_gas_v5.AgentV5Tests.test_reject_and_supersede) ... ok
+test_removed_catalog (test_gas_v5.AgentV5Tests.test_removed_catalog) ... ok
+test_stale_contact_or_expired (test_gas_v5.AgentV5Tests.test_stale_contact_or_expired) ... ok
+test_takeover_expired (test_gas_v5.AgentV5Tests.test_takeover_expired) ... ok
+test_tenant_same_customer_and_message_ids (test_gas_v5.AgentV5Tests.test_tenant_same_customer_and_message_ids) ... ok
+test_unique_mixed (test_gas_v5.AgentV5Tests.test_unique_mixed) ... ok
+test_concurrent_feedback (test_gas_v6.MonitorTests.test_concurrent_feedback) ... ok
+test_empty (test_gas_v6.MonitorTests.test_empty) ... ok
+test_expired_and_changed (test_gas_v6.MonitorTests.test_expired_and_changed) ... ok
+test_failed_tool_does_not_persist_exception_text (test_gas_v6.MonitorTests.test_failed_tool_does_not_persist_exception_text) ... ok
+test_feedback_persistence_and_conflicts (test_gas_v6.MonitorTests.test_feedback_persistence_and_conflicts) ... ok
+test_lifecycle_and_redaction (test_gas_v6.MonitorTests.test_lifecycle_and_redaction) ... ok
+test_nearest_rank_and_denominator (test_gas_v6.MonitorTests.test_nearest_rank_and_denominator) ... ok
+test_tenant_guard (test_gas_v6.MonitorTests.test_tenant_guard) ... ok
+test_duplicate_approval_does_not_invoke_model (test_gas_v7.PlannerTests.test_duplicate_approval_does_not_invoke_model) ... ok
+test_foreign_id_ignored (test_gas_v7.PlannerTests.test_foreign_id_ignored) ... ok
+test_gross_weight_is_not_dry_weight (test_gas_v7.PlannerTests.test_gross_weight_is_not_dry_weight) ... ok
+test_model_escalation (test_gas_v7.PlannerTests.test_model_escalation) ... ok
+test_no_field_without_customer_evidence (test_gas_v7.PlannerTests.test_no_field_without_customer_evidence) ... ok
+test_no_model_before_policy (test_gas_v7.PlannerTests.test_no_model_before_policy) ... ok
+test_no_price_assumption (test_gas_v7.PlannerTests.test_no_price_assumption) ... ok
+test_no_retry_on_bad_key (test_gas_v7.PlannerTests.test_no_retry_on_bad_key) ... ok
+test_order_status_not_callable_without_request (test_gas_v7.PlannerTests.test_order_status_not_callable_without_request) ... ok
+test_persistent_outage (test_gas_v7.PlannerTests.test_persistent_outage) ... ok
+test_semantic_tool_selects_existing_fact (test_gas_v7.PlannerTests.test_semantic_tool_selects_existing_fact) ... ok
+test_timeout_then_success (test_gas_v7.PlannerTests.test_timeout_then_success) ... ok
+test_unknown_function_no_side_effect (test_gas_v7.PlannerTests.test_unknown_function_no_side_effect) ... ok
+test_usage_redaction_and_replay (test_gas_v7.PlannerTests.test_usage_redaction_and_replay) ... ok
+test_wrong_field_rejected (test_gas_v7.PlannerTests.test_wrong_field_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 5.515s
+
+OK
+test_global_pause_allows_explicit_draft (test_presales_agent.PresalesTests.test_global_pause_allows_explicit_draft) ... ok
+test_invalid_actions_and_unsupported_claims_are_blocked (test_presales_agent.PresalesTests.test_invalid_actions_and_unsupported_claims_are_blocked) ... Presales model unavailable or invalid: ValidationError
+Presales model unavailable or invalid: ValidationError
+ok
+test_long_documents_cross_language_edits_and_deletions (test_presales_agent.PresalesTests.test_long_documents_cross_language_edits_and_deletions) ... ok
+test_missing_key_or_timeout_has_no_customer_facing_fallback (test_presales_agent.PresalesTests.test_missing_key_or_timeout_has_no_customer_facing_fallback) ... Presales model unavailable or invalid: RuntimeError
+Presales model unavailable or invalid: TimeoutError
+ok
+test_price_opt_out_and_empty_are_local_handoffs (test_presales_agent.PresalesTests.test_price_opt_out_and_empty_are_local_handoffs) ... ok
+test_real_sdk_mock_transport_cited_draft_no_send_and_minimal_audit (test_presales_agent.PresalesTests.test_real_sdk_mock_transport_cited_draft_no_send_and_minimal_audit) ... ok
+test_require_human_mode_and_active_contact (test_presales_agent.PresalesTests.test_require_human_mode_and_active_contact) ... ok
+test_stale_wrong_contact_and_media (test_presales_agent.PresalesTests.test_stale_wrong_contact_and_media) ... ok
+test_takeover_blocks_real_schedule_lookup (test_presales_agent.PresalesTests.test_takeover_blocks_real_schedule_lookup) ... ok
+test_takeover_during_generation_does_not_queue_instant_reply (test_presales_agent.PresalesTests.test_takeover_during_generation_does_not_queue_instant_reply) ... ok
+test_two_tools_select_only_current_customers_order (test_presales_agent.PresalesTests.test_two_tools_select_only_current_customers_order) ... ok
+test_unknown_model_and_wrong_field_do_not_fall_back (test_presales_agent.PresalesTests.test_unknown_model_and_wrong_field_do_not_fall_back) ... ok
+test_unrelated_orders_and_overbroad_selection (test_presales_agent.PresalesTests.test_unrelated_orders_and_overbroad_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.224s
+
+OK
+test_activity_log_reads_the_actual_data_dir_log (test_admin_assets.AdminAssetsTest.test_activity_log_reads_the_actual_data_dir_log) ... ok
+test_admin_panel_is_served_from_source (test_admin_assets.AdminAssetsTest.test_admin_panel_is_served_from_source) ... ok
+test_dashboard_api_works_on_an_empty_database (test_admin_assets.AdminAssetsTest.test_dashboard_api_works_on_an_empty_database) ... ok
+test_split_assets_and_private_references (test_admin_assets.AdminAssetsTest.test_split_assets_and_private_references) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.233s
+
+OK
+✔ avatar initials ignore bracketed notes and punctuation (2.032333ms)
+✔ message source badges distinguish AI, phone, console and media (0.428667ms)
+✔ activity log groups consecutive duplicates newest first (1.259708ms)
+✔ agent preview escapes draft and evidence, and has no send control (0.260917ms)
+✔ V5 review exposes changes and explicit decisions, never the token (0.211125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.247125
+2026-12-18 22:53:48.179 Python[29810:3043401] 2026-12-18 22:53:48.179312 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+{'facts': 48, 'total': 40, 'passed': 40, 'answer': [20, 20], 'candidate': [6, 6], 'clarify': [4, 4], 'handoff': [10, 10], 'recall@1': 0.65, 'recall@3': 0.95}
+{'facts': 48, 'total': 18, 'passed': 18, 'answer': [8, 8], 'candidate': [3, 3], 'clarify': [2, 2], 'handoff': [5, 5], 'recall@1': 0.5, 'recall@3': 1.0}
+{'agent': {'passed': 18, 'total': 18}, 'queries': {'passed': 40, 'total': 40, 'recall@1': 0.65, 'recall@3': 0.95}, 'fresh': {'passed': 18, 'total': 18, 'recall@1': 0.5, 'recall@3': 1.0}} {'dialog': True, 'catalog': True, 'top3': True, 'no_new_misses': True} []

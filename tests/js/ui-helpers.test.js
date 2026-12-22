@@ -61,3 +61,28 @@ test('activity log groups consecutive duplicates newest first', () => {
     assert.equal(rows[1].time, '2026-11-01 10:00:02');
     assert.equal(rows[1].firstTime, '2026-11-01 10:00:01');
 });
+
+test('agent preview escapes draft and evidence, and has no send control', () => {
+    const escapeHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const render = new Function('escapeHtml',
+        extract(read('conversations.js'), 'agentPreviewHtml') + '; return agentPreviewHtml;')(escapeHtml);
+    const review = render({status:'review', tools:['search_specs'], draft:'<b>draft</b>',
+        sources:[{id:'D1@0', title:'<div>', text:'<img>'}], reason:'review'});
+    assert.doesNotMatch(review, /<img>|<div>|<b>|sendManual/);
+    assert.match(review, /agent-apply/);
+    assert.match(review, /D1@0/);
+    assert.doesNotMatch(render({status:'handoff', sources:[], tools:[], reason:'missing'}), /agent-apply/);
+});
+
+test('V5 review exposes changes and explicit decisions, never the token', () => {
+    const escapeHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const render = new Function('escapeHtml',
+        extract(read('conversations.js'), 'agentPreviewHtml') + '; return agentPreviewHtml;')(escapeHtml);
+    const html = render({status:'review', tools:['read_context','collect_requirements'], sources:[],
+        context:{power:'180 kW',fuel:'<img>'}, changes:['<script>'], draft:'draft',
+        review_token:'sensitive-value', reason:'check'});
+    assert.match(html,/180 kW/);
+    assert.match(html,/批准并填入编辑框/);
+    assert.match(html,/agent-reject/);
+    assert.doesNotMatch(html,/sensitive-value|<img>|<script>|sendManual/);
+});

@@ -4,12 +4,23 @@ accounts.db
 accounts.db-*
 .env
 .venv/
+.venv-demo/
 __pycache__/
 *.pyc
 .DS_Store
 bridge/node_modules/
+.backup/
+backups/
+*.db
+*.db-*
+*.sqlite
+.env.*
+!.env.example
 
 # ── 本地素材 / 无关项目，不入库 ──
 starry-night-flight/
 starry-night-film/
 *.mp4
+
+/mcp-demo/
+/self-check.log

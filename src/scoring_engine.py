@@ -193,40 +193,29 @@ def _score_to_segment(score: int) -> str:
 # ── Batch Operations ────────────────────────────────────────────────────────────
 
 def score_all_customers() -> dict:
-    """Re-score all active customers and update lead_scores table.
+    """Re-grade all active customers and update lead_scores.
 
-    Returns summary: {"hot": N, "warm": N, "cold": N, "dormant": N, "new": N, "total": N}
+    V12 起由 CRM 分级规则给分（见 crm.py）。score_customer 保留作为旧算法，
+    只用于评测对比。返回 {"hot","warm","cold","dormant","new","total"}。
     """
-    from database import upsert_lead_score
-
-    conn = get_connection()
-    customers = conn.execute(
-        "SELECT id FROM customers WHERE status='active'"
-    ).fetchall()
+    from crm import SEGMENT
+    from crm_service import rescore
 
     results = {"hot": 0, "warm": 0, "cold": 0, "dormant": 0, "new": 0, "total": 0}
+    for row in rescore():
+        if row["status"] != "active":
+            continue
+        results[SEGMENT[row["auto_grade"]]] += 1
+        results["total"] += 1
 
-    for c in customers:
-        cid = c["id"]
-        try:
-            result = score_customer(cid)
-            signals_json = json.dumps({"active": result["signals"]}, ensure_ascii=False)
-            upsert_lead_score(cid, result["score"], result["segment"], signals_json)
-            results[result["segment"]] += 1
-            results["total"] += 1
-        except Exception as e:
-            logger.warning(f"Failed to score customer {cid}: {e}")
-
-    logger.info(f"Scored {results['total']} customers: "
-                f"hot={results['hot']}, warm={results['warm']}, "
-                f"cold={results['cold']}, dormant={results['dormant']}")
-
-    log_agent_decision(0, "batch_score",
+    logger.info("Scored %s customers: hot=%s, warm=%s, cold=%s, dormant=%s", results["total"],
+                results["hot"], results["warm"], results["cold"], results["dormant"])
+    # 汇总记录不属于某个客户。写 0 会违反外键约束，导致整个每日任务中断。
+    log_agent_decision(None, "batch_score",
                        f"Scored {results['total']} customers: "
                        f"H={results['hot']} W={results['warm']} "
                        f"C={results['cold']} D={results['dormant']}",
                        json.dumps(results))
-
     return results
 
 

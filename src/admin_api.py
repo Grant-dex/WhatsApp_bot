@@ -16,7 +16,8 @@ import io
 import openpyxl
 
 logger = logging.getLogger(__name__)
-from typing import Optional
+from typing import Optional, Literal
+from pydantic import BaseModel, Field
 
 from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import JSONResponse
@@ -310,7 +311,7 @@ async def customer_detail(customer_id: int):
         return {"error": "not found"}
 
     convs = conn.execute(
-        "SELECT * FROM conversations WHERE customer_id=? ORDER BY sent_at DESC LIMIT 50",
+        "SELECT * FROM conversations WHERE customer_id=? ORDER BY sent_at DESC,id DESC LIMIT 50",
         (customer_id,)
     ).fetchall()
 
@@ -1463,6 +1464,49 @@ async def _get_bridge_status() -> dict:
 
 # ── Agent Monitoring ──────────────────────────────────────────────────────────
 
+@router.post("/agent/draft/{customer_id}/{inbound_id}")
+async def agent_draft(customer_id: int, inbound_id: int):
+    """Generate for a stored message only. No caller-supplied tool inputs."""
+    from presales_agent import preview
+    result = await asyncio.to_thread(preview, customer_id, inbound_id)
+    return JSONResponse(result, status_code=409 if "error" in result else 200,
+                        headers={"Cache-Control": "no-store"})
+
+
+class GasReviewRequest(BaseModel):
+    token: str = Field(min_length=16, max_length=100)
+    decision: Literal["approve", "reject"]
+
+
+@router.post("/agent/review/{customer_id}/{inbound_id}")
+async def gas_review_decision(customer_id: int, inbound_id: int, request: GasReviewRequest):
+    from gas_review import decide
+    result = await asyncio.to_thread(decide, customer_id, inbound_id, request.token, request.decision)
+    return JSONResponse(result, status_code=409 if "error" in result else 200,
+                        headers={"Cache-Control": "no-store"})
+
+
+class GasFeedbackRequest(BaseModel):
+    tag: str = Field(min_length=1, max_length=30)
+    revision: int = Field(ge=0, le=2147483647, strict=True)
+
+
+@router.get("/agent/monitor")
+async def gas_monitor_summary(limit: int = Query(200,ge=1,le=500)):
+    from gas_monitor import dashboard
+    data = await asyncio.to_thread(dashboard,limit)
+    return JSONResponse(data if data is not None else {"error":"租户数据库不可用"},
+                        status_code=200 if data is not None else 409,headers={"Cache-Control":"no-store"})
+
+
+@router.post("/agent/monitor/{trace}/feedback")
+async def gas_monitor_feedback(trace: str, request: GasFeedbackRequest):
+    from gas_monitor import feedback
+    ok = await asyncio.to_thread(feedback,trace,request.tag,request.revision)
+    return JSONResponse({"ok":True} if ok else {"error":"记录已变化或标签无效，请刷新重试"},
+                        status_code=200 if ok else 409,headers={"Cache-Control":"no-store"})
+
+
 @router.get("/agent/status")
 async def agent_status():
     """Get agent activity summary: decisions, segment distribution, scores."""
@@ -1726,3 +1770,73 @@ async def customer_orders(customer_id: int):
         (customer_id,)
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+# The workspace operates only on stored inbound IDs, within the authenticated tenant.
+@router.get('/agent/workspace')
+async def agent_workspace():
+    from gas_tasks import workspace
+    return JSONResponse(await asyncio.to_thread(workspace),headers={'Cache-Control':'no-store'})
+
+
+@router.get('/agent/history/{cid}')
+async def agent_history(cid:int,before:int=Query(9223372036854775807,gt=0,le=9223372036854775807)):
+    from gas_v9 import history
+    return JSONResponse(await asyncio.to_thread(history,cid,before),headers={'Cache-Control':'no-store'})
+
+
+class WorkspaceAction(BaseModel):
+    trace: str = Field(pattern='^[a-f0-9]{32}$')
+    decision: Literal['approve','reject','accept_follow','cancel_follow']
+
+
+@router.post('/agent/workspace/{cid}/{mid}')
+async def agent_workspace_action(cid:int,mid:int,request:WorkspaceAction):
+    from gas_tasks import review,follow_decision
+    if request.decision in ('approve','reject'):
+        r=await asyncio.to_thread(review,cid,mid,request.trace,request.decision)
+    else:
+        r=await asyncio.to_thread(follow_decision,cid,request.trace,request.decision=='accept_follow')
+    return JSONResponse(r,status_code=409 if 'error' in r else 200,headers={'Cache-Control':'no-store'})
+
+
+@router.get('/agent/wiki/{code}')
+async def agent_wiki(code:str):
+    from gas_tasks import enabled,tenant_ready
+    from gas_wiki import page
+    index=get_data_dir()/'gas_v4.sqlite'
+    entry=await asyncio.to_thread(page,index,code) if enabled() and tenant_ready() and index.is_file() else None
+    return JSONResponse(entry or {'error':'该型号没有知识页'},status_code=200 if entry else 404,
+                        headers={'Cache-Control':'no-store'})
+
+
+class SourceCorrection(BaseModel):
+    cid:int
+    mid:int
+    trace:str=Field(pattern='^[a-f0-9]{32}$')
+    source:str=Field(pattern='^[DK][a-f0-9]{12}@[0-9]+$')
+    note:str=Field(min_length=1,max_length=400)
+
+
+class CorrectionDecision(BaseModel):
+    decision:Literal['accepted','rejected']
+
+
+@router.get('/agent/corrections')
+async def agent_corrections():
+    from gas_v11 import corrections
+    return JSONResponse({'items':await asyncio.to_thread(corrections)},headers={'Cache-Control':'no-store'})
+
+
+@router.post('/agent/corrections')
+async def agent_correction(data:SourceCorrection):
+    from gas_v11 import submit
+    r=await asyncio.to_thread(submit,data.cid,data.mid,data.trace,data.source,data.note)
+    return JSONResponse(r,status_code=409 if 'error' in r else 200)
+
+
+@router.post('/agent/corrections/{note_id}')
+async def review_correction(note_id:int,data:CorrectionDecision):
+    from gas_v11 import review
+    r=await asyncio.to_thread(review,note_id,data.decision)
+    return JSONResponse(r,status_code=409 if 'error' in r else 200)

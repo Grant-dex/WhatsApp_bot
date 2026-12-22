@@ -1,4 +1,10 @@
-# WhatsApp AI Business Bot
+# WhatsApp 海外售前 Agent 与自动跟进系统
+
+[体验 V11 售前工作台](docs/gas-v11/README.md) · 并排对比机型、核对手册和案例出处、审核资料纠错。
+
+[体验 V10 售前工作台](docs/gas-v10/README.md) · 多语言询盘分流、现场条件核对与项目记忆。
+
+[体验 V9 售前对话](docs/gas-v9/README.md) · 多项目切换、连续查询参数、历史建议与发送记录、离线回放。
 
 [![Tests](https://github.com/Grant-dex/WhatsApp_bot/actions/workflows/pr-check.yml/badge.svg)](https://github.com/Grant-dex/WhatsApp_bot/actions/workflows/pr-check.yml)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -20,6 +26,70 @@
 - **结果**：在真实业务中上线，基础咨询的首次响应从 **5–8 小时缩短到 5 分钟以内**；117 个自动化测试（Python 97 + Node.js 20）在 GitHub Actions 上持续运行。
 
 ---
+
+## V14 · 客户处理台
+
+![总览](docs/screenshots/v14-home.png)
+
+![处理台](docs/screenshots/v14-desk.png)
+
+**正式使用**（macOS / Linux，需要 Python 3.12+ 和 Node 20+）：
+
+```bash
+git clone https://github.com/Grant-dex/WhatsApp_bot.git
+cd WhatsApp_bot
+bash start.command
+```
+
+第一次打开时创建负责人账号，再到“设置”里扫码连接 WhatsApp。审核模式一直打开：不会自动回复客户，只有你点发送才会发出去。数据在 `~/WhatsApp-Data`，和程序分开，更新程序不影响数据。
+
+> WhatsApp 连接使用非官方的 Baileys，有被限制账号的风险。建议用单独的业务号码，不要群发。
+
+**先体验**：不需要 WhatsApp 或 API Key，数据是虚构的，关掉就清空。本机有 V8–V11 用过的向量模型时，会同时打开售前助手：
+
+```bash
+bash start-demo.command
+```
+
+- **售前助手（V9–V11）**：新消息先查资料、写好草稿，附机型对比和出处，由人核对后发送。目录和手册可以在网页上更新，资料有误可以提交审核。
+- **V12 CRM**：按“客户说清楚了什么、想不想买”分 A–D 级，每一分都能点回客户原话。阶段自动往前走，跟进节奏随级别变化，发送前由人确认。
+- **V13 运营**：分级自动评测（合成题 24 道盲测，新规则 22/24，旧打分 6/24）、告警、AI 费用统计和每日预算。
+- **V14 团队与部署**：负责人、管理员、销售、只读四种角色，邀请链接、操作记录、每晚备份和上线前检查。
+
+```bash
+bash self-check.command      # 按版本自检 V1–V14
+bash connect-claude.command  # 让 Claude 桌面版通过 MCP 查机型目录
+```
+
+[设计说明、验证结果和限制](docs/v14/README.md) · [从 V11 升级](docs/v14/MERGE.md)
+
+## V8 · 海外售前 Agent 工作台
+
+[启动本地交互演示、查看接入说明和测试](docs/gas-v8/README.md)
+
+客户先提出 150 kW 沼气机组需求，随后把 60 Hz 改成 50 Hz。Agent 会保留其余条件，重新选型，通过 MCP 复核参数并显示产品 Wiki 和规格出处。销售在同一个页面处理新询盘、复核草稿、查看长期项目记忆和到期跟进。V8 默认关闭，演示使用合成数据，无需连接 WhatsApp。
+
+## V7 · 燃气发电机组售前 Agent
+
+[查看评测结果与复跑方法](docs/gas-v7/README.md) · [对比 92 条询盘](docs/gas-v7/demo.html) · [会话与审批看板](docs/gas-v7/monitor.html)
+
+下载仓库后用浏览器打开 `docs/gas-v7/demo.html`，展开客户问题可对比规则、Prompt A 和 Prompt B 的工具选择、草稿与引用。离线演示无需账号、密钥或 WhatsApp 连接。
+
+V7 用 LangGraph 编排只读工具，结合规格检索、订单归属校验和一次性审批。另提供独立的 MCP 目录服务。本地 Qwen3 合成回放中，规则通过 82/92，Prompt B 配合规则通过 85/92。B 在 69 道有工具标签的题中直接选对 28 道，模型路由默认关闭。
+
+## 人工接管后的售前 Agent（本地扩展）
+
+**“GX-120 的额定频率是多少？我的订单发货了吗？”** 销售接管会话后点击“售前 Agent 草稿”。模型可以先检索规格书，再查当前客户的订单状态。界面把原文、状态与草稿放在一起，供销售逐项复核。未命中、模型异常及命中报价规则时交给人工。工具没有发送权限。
+
+此扩展与原自动回复分开使用。上面的首次响应时间来自基础系统的业务使用记录。本地扩展在虚构数据与模拟模型下验证，新增测试已在本地通过，线上效果待验证。
+
+[查看架构图、演练步骤、检索对照和回退说明](docs/AGENT_DELIVERY.md)
+
+```bash
+# 安装原有依赖后离线运行，不需配置密钥或连接 WhatsApp
+python scripts/demo_presales.py
+python scripts/eval_presales.py
+```
 
 ## 核心功能 (Key Features)
 
@@ -63,6 +133,10 @@ flowchart LR
     WA["WhatsApp Client"] <--> Bridge["Node.js WhatsApp Bridge\n(bridge/ · Batching & Watchdog)"]
     Bridge <--> API["FastAPI Backend\n(src/api_server.py & admin_api.py)"]
     UI["Web Admin Console\n(src/static/admin.html)"] <--> API
+    API --> Agent["Human-requested presales draft\n(src/presales_agent.py)"]
+    Agent <--> Search["Spec retrieval / RAG\n(src/spec_search.py)"]
+    Agent <--> Order["Customer-scoped order status"]
+    Agent <--> LLM
     API --> Router["Message Router & Human Takeover\n(src/message_router.py)"]
     Router --> LLM["OpenAI-Compatible LLM\n(OpenAI / DeepSeek / Claude)"]
     API --> Docs["Document Parser\n(PDF / Word / Excel / OCR)"]
@@ -126,6 +200,8 @@ WhatsApp_bot/
 │   ├── web_main.py         # Web 服务启动入口
 │   ├── api_server.py       # 核心业务与 Webhook 回调 FastAPI 服务
 │   ├── admin_api.py        # 管理台后端 API
+│   ├── presales_agent.py   # 受限工具调用与人工审核
+│   ├── spec_search.py      # 当前租户规格分块与引用
 │   ├── message_router.py   # 消息路由、人工接管与状态控制
 │   ├── database.py         # SQLite 数据持久化层
 │   ├── send_service.py     # 可靠发送与限流服务
