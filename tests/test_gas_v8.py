@@ -184,3 +184,84 @@ class WorkbenchTests(ReliabilityTestCase):
             result=asyncio.run(handle_incoming_message('SIM8','120 kW'))
             self.assertEqual(result['action'],'ignore')
             self.assertFalse(self.outbound_rows(self.cid))
+
+    def test_megawatt_options_are_reviewed_and_bound_to_catalog(self):
+        row=self.receive('客户需要燃气机 1mw，你分析有什么方案')
+        v=row['result']
+        self.assertEqual(v['context'],{'power':'1 MW'})
+        self.assertEqual(row['state'],'review')
+        for phrase in ('1000 kW','单机方案','多机并联','400 kW','天然气','备用'):
+            self.assertIn(phrase,v['draft'])
+        self.assertLess(v['draft'].index('单机方案'),v['draft'].index('现场用的是'))
+        self.assertEqual(v['sources'][0]['code'],'NG-400')
+        self.assertNotIn('单机方案',gas_tasks.follow_text(v))
+        self.assertEqual(gas_tasks.review(self.cid,row['mid'],row['trace'],'approve')['draft'],v['draft'])
+        self.assertFalse(self.outbound_rows(self.cid))
+
+    def test_megawatt_no_match_keeps_facts_and_hands_off(self):
+        self.receive('Need 1 MW of natural gas generation')
+        r=self.receive('continuous, 50 Hz')
+        self.assertEqual(r['state'],'handoff')
+        self.assertTrue(r['result']['unmatched'])
+        self.assertIn('peak loads',r['result']['suggestion'])
+        self.assertFalse(r['result']['draft'])
+        self.assertEqual(r['memory']['duty']['value'],'Continuous')
+        self.assertEqual(r['memory']['power']['value'],'1 MW')
+        self.assertFalse(self.outbound_rows(self.cid))
+
+    def test_advice_never_overrides_price_or_conflicts(self):
+        for q in ('1 MW 最终报价','1MW 并机要几台','0 MW 燃气发电'):
+            v=self.v8.run(self.cid,q,{})
+            self.assertFalse(v['draft'])
+            self.assertEqual(v['status'],'handoff')
+        v=self.v8.run(self.cid,'1 MW natural gas',{})
+        self.assertIn('Multiple sets',v['draft'])
+        self.assertNotIn('another fuel',v['draft'])
+        self.assertNotIn('400 kW',self.v8.run(self.cid,'100kW',{})['draft'])
+
+    def test_flash_approval_preserves_wording_no_second_call(self):
+        import gas_flash
+        msg='需要 1 MW，可评估更大单机或多机并联。请问现场使用什么气源？'
+        with patch.dict(os.environ,GAS_V8_FLASH='1'),patch.object(gas_flash,'request',return_value=msg) as ask:
+            r=self.receive('客户需要燃气机 1mw，你分析有什么方案')
+            self.assertEqual(r['result']['writer'],'deepseek-flash')
+            self.assertEqual(r['result']['draft'],msg)
+            self.assertNotIn('SIM8',str(ask.call_args))
+            self.assertNotIn('1000 kW',str(ask.call_args))
+            self.assertEqual(gas_tasks.review(self.cid,r['mid'],r['trace'],'approve')['draft'],msg)
+            ask.assert_called_once()
+            self.assertFalse(self.outbound_rows(self.cid))
+
+    def test_flash_unverified_or_timeout_falls_back(self):
+        import gas_flash
+        with patch.dict(os.environ,GAS_V8_FLASH='1'),patch.object(gas_flash,'request',side_effect=[
+                '推荐 NG-999，额定功率 999 kW。',gas_flash.httpx.ReadTimeout('test')]):
+            for msg in ['需要1MW','新项目 120 kW']:
+                r=self.receive(msg)
+                self.assertIn('flash_error',r['result'])
+                self.assertNotIn('NG-999',r['result']['draft'])
+                self.assertIn('draft',gas_tasks.review(self.cid,r['mid'],r['trace'],'approve'))
+
+    def test_flash_blocks_policy_contacts_and_order(self):
+        import gas_flash
+        with patch.dict(os.environ,GAS_V8_FLASH='1'),patch.object(gas_flash,'request') as ask:
+            for msg in ('给我报价','我的订单发货了吗？','1 MW, email test@example.com'):
+                self.receive(msg)
+            ask.assert_not_called()
+
+    def test_flash_unmatched_is_internal_only(self):
+        import gas_flash
+        with patch.dict(os.environ,GAS_V8_FLASH='1'),patch.object(gas_flash,'request',return_value='需要进一步核实机组选型，方便提供负荷曲线吗？'):
+            r=self.receive('1 MW 天然气，连续运行，50 Hz')
+            self.assertEqual(r['state'],'handoff')
+            self.assertIn('负荷曲线',r['result']['suggestion'])
+            self.assertFalse(r['result']['draft'])
+            self.assertEqual(gas_tasks.review(self.cid,r['mid'],r['trace'],'approve'),STALE)
+
+    def test_flash_tampered_approval_rejected(self):
+        import gas_flash
+        with patch.dict(os.environ,GAS_V8_FLASH='1'),patch.object(gas_flash,'request',return_value='请确认工况。'):
+            r=self.receive('1 MW')
+            with db.db_write() as tx:
+                tx.execute("UPDATE gas_tasks SET result=json_set(result,'$.draft','changed')")
+            self.assertEqual(gas_tasks.review(self.cid,r['mid'],r['trace'],'approve'),STALE)

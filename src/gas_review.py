@@ -54,8 +54,22 @@ def memory(cid):
 def recompute(cid, initial, replay=None):
     try:
         from gas_agent import plan
-        previous = gas_monitor.timed('read_context', memory, cid)
         from gas_tasks import enabled
+        if enabled():
+            import gas_v9
+            if gas_v9.enabled():
+                import gas_v10
+                if gas_v10.enabled():
+                    import gas_v11
+                    result=gas_v10.run(cid,initial,replay)
+                    return gas_v11.protect(result) if gas_v11.enabled() else result
+                direct=gas_v9.immediate(initial[1])
+                if direct:
+                    return direct
+                from gas_project import prior
+                previous=prior(cid,initial[0],gas_monitor.timed('read_context', memory, cid))
+                return gas_v9.run(cid,initial,previous,replay)
+        previous = gas_monitor.timed('read_context', memory, cid)
         if enabled():
             from gas_v8 import run
             from gas_project import prior
@@ -91,17 +105,32 @@ def prepare(cid, initial):
     planner = result.pop('planner', None)
     if planner:
         for step in steps:
-            if step['tool']=='llm_plan':
+            if step['tool'] in ('llm_plan','v9_intent'):
                 step['usage'] = planner
+    baseline = None
+    if result.get('engine')=='v8':
+        import gas_flash
+        if gas_flash.enabled() and not result.get('locked') and (not result.get('v9') or result['action'] in ('candidate','clarify','answer')
+                                    or result.get('consult') or result.get('unmatched')):
+            from gas_project import prior
+            baseline = fingerprint(result)
+            previous = prior(cid,initial[0],memory(cid))
+            usage={} if result.get('v9') else None
+            _, extra, elapsed = gas_monitor.observe(gas_flash.enhance,result,initial[1],previous,usage)
+            if usage and extra:
+                extra[-1]['usage']=dict(version='v9',route='reply',**usage)
+            steps.extend(extra)
+            ms += elapsed
     trace = secrets.token_hex(16)
     expires = time.time()+REVIEW_SECONDS
     mid = initial[0]
     token = secrets.token_urlsafe(24)
     pending = None
     if result['status']=='review':
-        pending = json.dumps(dict(key=digest(token), inbound=mid, fingerprint=fingerprint(result),
+        pending = json.dumps(dict(key=digest(token), inbound=mid, fingerprint=fingerprint(result),baseline=baseline,
                                   expires=expires,trace=trace,engine=result.get('engine'),
-                                  route=planner['route'] if planner else ('local' if result.get('engine')=='v8' else None)))
+                                  v11=result.get('v11',False),v10=result.get('v10',False),v9=result.get('v9',False),route=result.get('decision') or (
+                                      planner['route'] if planner else ('local' if result.get('engine')=='v8' else None))))
     with db_write() as db:
         if _snapshot(cid)!=initial:
             return STALE
@@ -109,7 +138,10 @@ def prepare(cid, initial):
                    'ON CONFLICT(customer_id) DO UPDATE SET pending=excluded.pending',(cid,pending))
         from gas_tasks import enabled,record
         if enabled():
-            from gas_project import remember
+            if result.get('v9'):
+                from gas_v9 import remember
+            else:
+                from gas_project import remember
             remember(db,cid,mid,initial[1],result)
             record(db,cid,mid,trace,result)
         gas_monitor.record(db,trace,cid,mid,result,steps,ms,expires)
@@ -134,6 +166,17 @@ def decide(cid, mid, token, decision):
     from gas_tasks import enabled,reviewed
     if (pending.get('engine')=='v8')!=enabled():
         return STALE
+    if enabled():
+        import gas_v9
+        import gas_v10
+        if pending.get('v10'):
+            import gas_v11
+            if bool(pending.get('v11'))!=gas_v11.enabled():
+                return STALE
+        if bool(pending.get('v10'))!=(gas_v9.enabled() and gas_v10.enabled()):
+            return STALE
+        if bool(pending.get('v9'))!=gas_v9.enabled():
+            return STALE
     # Never ask the model twice. Re-run only local reads bound to the preview.
     if pending.get('route'):
         result = recompute(cid,initial,replay=pending['route'])
@@ -150,9 +193,20 @@ def decide(cid, mid, token, decision):
         if not cursor.rowcount:
             return STALE
         if decision=='approve':
+            if pending.get('baseline'):
+                # Recheck the original local evidence and the exact text shown in this tenant.
+                stored=db.execute("SELECT result FROM gas_tasks WHERE customer_id=? AND mid=? AND trace=? AND state='review'",
+                                  (cid,mid,pending['trace'])).fetchone()
+                if not stored or fingerprint(result)!=pending['baseline']:
+                    gas_monitor.finish(db,pending['trace'],'stale')
+                    return STALE
+                result=json.loads(stored[0])
             if fingerprint(result)!=pending['fingerprint'] or result['status']!='review':
                 gas_monitor.finish(db,pending.get('trace'),'stale')
                 audit(db,cid,mid,'stale',result)
+                return STALE
+            if pending.get('v11') and gas_v11.flagged(db,result):
+                gas_monitor.finish(db,pending['trace'],'stale')
                 return STALE
             for source in result['sources']:
                 if source['id'].startswith('O'):

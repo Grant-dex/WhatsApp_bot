@@ -162,6 +162,22 @@ CREATE TABLE IF NOT EXISTS gas_project (
     customer_id INTEGER PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
     mid INTEGER NOT NULL, previous_mid INTEGER NOT NULL, prior TEXT NOT NULL, facts TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS gas_cases (
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    name TEXT NOT NULL, facts TEXT NOT NULL, PRIMARY KEY(customer_id,name)
+);
+CREATE TABLE IF NOT EXISTS gas_turns (
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    mid INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    project TEXT NOT NULL, intent TEXT NOT NULL, focus TEXT, boundary INTEGER NOT NULL,
+    preview TEXT NOT NULL, PRIMARY KEY(customer_id,mid)
+);
+CREATE TABLE IF NOT EXISTS gas_corrections (
+    id INTEGER PRIMARY KEY, source TEXT NOT NULL, title TEXT NOT NULL, excerpt TEXT NOT NULL,
+    note TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','accepted','rejected')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_gas_correction_active ON gas_corrections(source) WHERE state!='rejected';
 CREATE TABLE IF NOT EXISTS gas_tasks (
     customer_id INTEGER PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
     mid INTEGER NOT NULL, state TEXT NOT NULL, trace TEXT, result TEXT, due REAL

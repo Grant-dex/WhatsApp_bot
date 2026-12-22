@@ -6,7 +6,7 @@ import re
 from config import get_data_dir
 from gas_intent_v2 import STOP
 from gas_monitor import timed
-from gas_rag import ALIASES, CODE, DUTY, FIELDS, FUELS, answer, clean
+from gas_rag import ALIASES, CODE, DUTY, FIELDS, FUELS, NO_MATCH, answer, clean
 from presales_agent import _ORDER, _ORDER_REF, _POLICY, _order_status, detect_stop_request
 
 RESET = re.compile(r'重新开始|另一个项目|换个项目|新项目|清空需求|new project|start over|reset requirements')
@@ -158,6 +158,10 @@ def plan(cid, question, previous):
             return handoff('当前租户未配置规格目录')
         item = timed('gas_rag_v4', answer, spec, index, Path(os.environ['WHATSAPP_GAS_V5_MODEL']))
         if item['action'] not in ('answer','candidate') or not item['sources']:
+            if (item['reason']==NO_MATCH and os.getenv('GAS_V8')=='1'
+                    and 'collect_requirements' in tools and not order):
+                # A catalog miss does not invalidate requirements explicitly given by the customer.
+                return dict(handoff(item['reason']),context=state,unmatched=True)
             return handoff(item['reason'])
         action = item['action']
         state['model'] = item['sources'][0]['code']

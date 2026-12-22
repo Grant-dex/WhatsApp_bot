@@ -14,6 +14,7 @@ from mcp.client.stdio import stdio_client
 
 import gas_v7
 import gas_wiki
+import gas_reply
 from config import get_data_dir, get_config
 from gas_agent import plan
 from gas_monitor import timed
@@ -182,11 +183,12 @@ def run(cid,question,previous,*,replay=None,call=None):
         tasks.append(dict(name='wiki',code=code,expected=docs))
     if orders:
         tasks.append(dict(name='order_status',expected=orders))
+    index=get_data_dir()/'gas_v4.sqlite'
     if not tasks:
+        gas_reply.compose(result,question,index)
         result['events']=[dict(tool='policy' if not result['draft'] else 'clarify',
                               outcome=result['action'],note=result['reason'])]
         return result
-    index=get_data_dir()/'gas_v4.sqlite'
     model=Path(os.environ['WHATSAPP_GAS_V5_MODEL'])
     def invoke(fn):
         context=dict(index=index,model=model,cid=cid,call=fn,
@@ -218,5 +220,6 @@ def run(cid,question,previous,*,replay=None,call=None):
     else:
         result['wiki']=state['context'].get('page')
         result['sources']+=state['context'].get('extra',[])
+        gas_reply.compose(result,question,index)
     result['events']=events
     return result

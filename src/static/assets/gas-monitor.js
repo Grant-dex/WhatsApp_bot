@@ -8,7 +8,8 @@ async function loadGasMonitor(el, seq) {
 }
 
 function renderGasMonitor(el, initial, query, save, current, benchmark) {
-  const names = {approve:'已批准',reject:'已驳回',handoff:'转人工',pending:'待审核',expired:'已过期',
+  const names = {noted:'已记录',project:'项目管理',reset:'清空当前需求',social:'日常交流',clarify_intent:'确认意图',
+    v9_intent:'意图判断',deepseek_flash:'起草回复',mcp_lookup_spec:'查询规格',approve:'已批准',reject:'已驳回',handoff:'转人工',pending:'待审核',expired:'已过期',
     replaced:'被新稿替换',stale:'已失效',clarify:'补问条件',candidate:'机组选型',answer:'规格问答',
     order:'订单查询',mixed:'规格与订单联查',read_context:'读取会话记忆',extract_slots:'提取需求',
     llm_plan:'模型规划',gas_rag_v4:'检索规格库',order_status:'查询客户订单',normal:'正常生成',exception:'工具异常',
@@ -41,7 +42,7 @@ function renderGasMonitor(el, initial, query, save, current, benchmark) {
   const report=box(root,'gm-report');
   const toolbar=box(root,'gm-line gm-toolbar'), filters=box(toolbar,'gm-filters');
   const outcome=select(filters,'审核状态',{'':'全部状态',...Object.fromEntries(
-    ['approve','reject','handoff','pending','expired','stale','replaced'].map(k=>[k,names[k]]))});
+    ['approve','reject','handoff','pending','expired','stale','replaced','noted'].map(k=>[k,names[k]]))});
   const tag=select(filters,'反馈筛选',{'':'全部反馈',unrated:'未标注',incorrect:'问题反馈',...data.labels});
   const search=node(filters,'input');
   search.placeholder='搜索编号或动作';search.setAttribute('aria-label',search.placeholder);
@@ -111,7 +112,7 @@ function renderGasMonitor(el, initial, query, save, current, benchmark) {
       if (step.usage) {
         const u=step.usage, cost=u.cost_usd==null?'未计价':'$'+u.cost_usd;
         const tokens=u.metered ? u.input+' 输入 / '+u.output+' 输出 Token' : '用量不完整';
-        node(detail,'p','Prompt '+u.version.toUpperCase()+' · '+u.route+' · '+u.requests+' 次请求');
+        node(detail,'p','Prompt '+(u.version||'v9').toUpperCase()+' · '+(u.route||'回复')+' · '+u.requests+' 次请求');
         node(detail,'p',tokens+' · '+cost+(u.fallback?' · 规则回退 '+u.fallback:''));
       }
     });

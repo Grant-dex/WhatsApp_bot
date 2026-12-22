@@ -67,7 +67,7 @@ def follow_text(result):
     import re
     cn=bool(re.search('[一-龥]',result['draft']))
     if result['action']=='clarify':
-        return ('想跟进一下您的机组需求。' if cn else 'Following up on your generator enquiry. ')+result['draft']
+        return ('想跟进一下您的机组需求。' if cn else 'Following up on your generator enquiry. ')+result.get('ask',result['draft'])
     code=result['context']['model']
     return (f'关于之前初筛的 {code}，方便确认现场电压和负载清单吗？' if cn else
             f'Following up on the {code} shortlist. Could you confirm the site voltage and load list?')
@@ -92,6 +92,10 @@ def check(db,row,now):
         return 'waiting' if row['state']=='waiting' else move('cancelled')
     m=messages[0]
     result=json.loads(row['result'])
+    if result.get('v11'):
+        import gas_v11
+        if gas_v11.flagged(db,result):
+            return move('cancelled')
     if (len(messages)!=1 or m['direction']!='outbound' or m['send_kind']!='manual'
             or m['content']!=result['draft'] or m['status']!='sent'):
         if len(messages)==1 and m['status']=='pending' and row['state']=='waiting':
@@ -156,6 +160,13 @@ def workspace():
     if not enabled() or not tenant_ready():
         return dict(enabled=False,rows=[])
     from gas_project import read
+    import gas_flash, gas_v9, gas_v10
+    v9=gas_v9.enabled()
+    v10=v9 and gas_v10.enabled()
+    v11=False
+    if v10:
+        import gas_v11
+        v11=gas_v11.enabled()
     rows=[]
     with db_write() as db:
         data=db.execute("""SELECT t.*,c.name,c.status,m.content,m.direction,r.pending,
@@ -179,7 +190,10 @@ def workspace():
                         or not current or current[0]!=r['mid']):
                     state='stale'
             result=json.loads(r['result'] or '{}')
-            rows.append(dict(cid=r['customer_id'],latest=r['latest'],memory=read(db,r['customer_id']),name=r['name'],message=r['content'],mid=r['mid'],
+            if v11 and state in ('review','due','scheduled','waiting','stale','handoff') and gas_v11.flagged(db,result):
+                gas_v11.protect(result)
+                state='handoff'
+            rows.append(dict(cid=r['customer_id'],project=gas_v9.active(db,r['customer_id']) if v9 else None,latest=r['latest'],memory=read(db,r['customer_id']),name=r['name'],message=r['content'],mid=r['mid'],
                 trace=r['trace'],state=state,result=result,due=due if state in ('scheduled','due') else None,
                 follow=follow_text(result) if state in ('due','completed') else None))
-    return dict(enabled=True,rows=rows,proactive=is_proactive_followups_enabled(),paused=is_paused())
+    return dict(enabled=True,rows=rows,v9=v9,v10=v10,v11=v11,flash=gas_flash.enabled(),proactive=is_proactive_followups_enabled(),paused=is_paused())

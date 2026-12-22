@@ -12,6 +12,7 @@ import numpy as np
 
 from gas_intent_v3 import encode
 
+NO_MATCH = '没有同时满足所有已指定条件的目录型号'
 FIELDS = {
     'Model': '型号', 'Fuel': '燃料', 'Rated power': '额定功率', 'Duty': '工况',
     'Frequency': '频率', 'Voltage': '电压', 'Dry weight': '干重',
@@ -184,7 +185,7 @@ def shortlist(rows, q, cn):
                 and (not hz or facts['Frequency']['value']==hz[0]+' Hz')):
             choices.append((kw,code))
     if not choices:
-        return result('handoff','没有同时满足所有已指定条件的目录型号')
+        return result('handoff',NO_MATCH)
     _, code = min(choices)
     selected = [groups[code][f] for f in ('Rated power','Fuel','Duty','Frequency')]
     values = ' / '.join(r['value'] for r in selected)

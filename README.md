@@ -1,5 +1,11 @@
 # WhatsApp 海外售前 Agent 与自动跟进系统
 
+[体验 V11 售前工作台](docs/gas-v11/README.md) · 并排对比机型、核对手册和案例出处、审核资料纠错。
+
+[体验 V10 售前工作台](docs/gas-v10/README.md) · 多语言询盘分流、现场条件核对与项目记忆。
+
+[体验 V9 售前对话](docs/gas-v9/README.md) · 多项目切换、连续查询参数、历史建议与发送记录、离线回放。
+
 [![Tests](https://github.com/Grant-dex/WhatsApp_bot/actions/workflows/pr-check.yml/badge.svg)](https://github.com/Grant-dex/WhatsApp_bot/actions/workflows/pr-check.yml)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Async%20API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)

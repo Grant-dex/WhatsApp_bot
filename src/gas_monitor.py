@@ -64,7 +64,7 @@ def record(db, trace, cid, mid, result, steps, ms, expires):
         (trace,customer_id,inbound_id,started,expires,action,outcome,reason,steps,ms,docs,orders_count)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
         (trace,cid,mid,now,expires,result['action'],
-         'pending' if result['status']=='review' else 'handoff',category(result),
+         'pending' if result['status']=='review' else result['status'],category(result),
          json.dumps(steps),ms,sum(s['id'].startswith('D') for s in result['sources']),
          sum(s['id'].startswith('O') for s in result['sources'])))
 

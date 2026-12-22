@@ -1779,6 +1779,12 @@ async def agent_workspace():
     return JSONResponse(await asyncio.to_thread(workspace),headers={'Cache-Control':'no-store'})
 
 
+@router.get('/agent/history/{cid}')
+async def agent_history(cid:int,before:int=Query(9223372036854775807,gt=0,le=9223372036854775807)):
+    from gas_v9 import history
+    return JSONResponse(await asyncio.to_thread(history,cid,before),headers={'Cache-Control':'no-store'})
+
+
 class WorkspaceAction(BaseModel):
     trace: str = Field(pattern='^[a-f0-9]{32}$')
     decision: Literal['approve','reject','accept_follow','cancel_follow']
@@ -1802,3 +1808,35 @@ async def agent_wiki(code:str):
     entry=await asyncio.to_thread(page,index,code) if enabled() and tenant_ready() and index.is_file() else None
     return JSONResponse(entry or {'error':'该型号没有知识页'},status_code=200 if entry else 404,
                         headers={'Cache-Control':'no-store'})
+
+
+class SourceCorrection(BaseModel):
+    cid:int
+    mid:int
+    trace:str=Field(pattern='^[a-f0-9]{32}$')
+    source:str=Field(pattern='^[DK][a-f0-9]{12}@[0-9]+$')
+    note:str=Field(min_length=1,max_length=400)
+
+
+class CorrectionDecision(BaseModel):
+    decision:Literal['accepted','rejected']
+
+
+@router.get('/agent/corrections')
+async def agent_corrections():
+    from gas_v11 import corrections
+    return JSONResponse({'items':await asyncio.to_thread(corrections)},headers={'Cache-Control':'no-store'})
+
+
+@router.post('/agent/corrections')
+async def agent_correction(data:SourceCorrection):
+    from gas_v11 import submit
+    r=await asyncio.to_thread(submit,data.cid,data.mid,data.trace,data.source,data.note)
+    return JSONResponse(r,status_code=409 if 'error' in r else 200)
+
+
+@router.post('/agent/corrections/{note_id}')
+async def review_correction(note_id:int,data:CorrectionDecision):
+    from gas_v11 import review
+    r=await asyncio.to_thread(review,note_id,data.decision)
+    return JSONResponse(r,status_code=409 if 'error' in r else 200)
