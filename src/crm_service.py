@@ -8,6 +8,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 import crm
+import media
 from country_utils import get_country_from_phone
 from database import db_write
 from v14_schema import db
@@ -248,6 +249,7 @@ def detail(cid: int, limit: int = 200) -> Optional[dict]:
     if r["plan"]["state"] in ("due", "scheduled"):
         r["plan"]["draft"] = crm.follow_draft(msgs, r, r["stage"], r["plan"]["step"], r["name"])
     r["local"] = local_time(r["phone"])
+    media.attach(msgs)
     r["messages"] = msgs
     r["order_list"] = [dict(x) for x in conn.execute(
         "SELECT id,order_no,product,quantity,total_amount,currency,status,delivery_date FROM orders "

@@ -388,7 +388,7 @@ class BackendFixesTest(unittest.TestCase):
         bridge_js = (root / "bridge" / "index.js").read_text(encoding="utf-8")
         self.assertIn("hasValidBridgeToken", bridge_js)
         self.assertIn("limit: '75mb'", bridge_js)
-        login_html = (root / "src" / "static" / "login.html").read_text(encoding="utf-8")
+        login_html = (root / "src" / "static" / "assets" / "login.js").read_text(encoding="utf-8")
         self.assertIn("function safeNextPath", login_html)
 
 

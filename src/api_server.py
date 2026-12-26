@@ -102,6 +102,7 @@ class IncomingMessage(BaseModel):
     batch_text: Optional[str] = None
     name: Optional[str] = Field(default=None, max_length=200)  # 客户自己的 WhatsApp 昵称
     lid: Optional[str] = None  # WhatsApp 匿名编号，和真实号码是同一个人
+    media: Optional[dict] = None
 
 
 class OutgoingMessage(BaseModel):
@@ -112,6 +113,7 @@ class OutgoingMessage(BaseModel):
     timestamp: Optional[str] = None
     message_type: str = "text"
     lid: Optional[str] = None
+    media: Optional[dict] = None
 
 
 class DeliveryReceipt(BaseModel):
@@ -179,7 +181,7 @@ async def receive_message(msg: IncomingMessage, request: Request):
                 message_type=msg.message_type,
                 defer_reply=msg.defer_reply,
                 batch_text=msg.batch_text,
-                name=msg.name, lid=msg.lid, timestamp=msg.timestamp,
+                name=msg.name, lid=msg.lid, timestamp=msg.timestamp, media=msg.media,
             )
         except Exception as e:
             logger.error(f"Message handler error: {e}", exc_info=True)
@@ -199,7 +201,7 @@ async def receive_outgoing(msg: OutgoingMessage, request: Request):
     try:
         from message_router import handle_outgoing_from_phone
         result = await handle_outgoing_from_phone(msg.to, msg.body, msg.msg_id, msg.message_type,
-                                                  lid=msg.lid, timestamp=msg.timestamp)
+                                                  lid=msg.lid, timestamp=msg.timestamp, media=msg.media)
         logger.info("[outgoing] to=%s stored=%s", msg.to, result.get("stored"))
         return result
     except Exception as e:

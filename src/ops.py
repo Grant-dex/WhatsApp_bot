@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
@@ -144,3 +145,17 @@ def alerts(bridge: Optional[dict] = None, everyone: Optional[list[dict]] = None,
         if not at or now - at > timedelta(days=7):
             add("mid", "backup", "超过 7 天没有备份" if at else "还没有做过备份", "在运营页点一下“立即备份”。", "ops")
     return sorted(found, key=lambda a: a["level"] != "high")
+
+
+def access() -> dict:
+    """局域网里的 iPad、手机用什么地址打开。只监听本机时返回空列表。"""
+    port = os.getenv("API_PORT", "8000")
+    if os.getenv("WA_LISTEN", "127.0.0.1") in ("127.0.0.1", "localhost", "::1"):
+        return {"open": False, "urls": []}
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))  # UDP 不会真的发包，只是问系统会用哪个网卡
+            ip = s.getsockname()[0]
+        except OSError:
+            ip = ""
+    return {"open": True, "urls": [f"http://{ip}:{port}"] if ip and not ip.startswith("127.") else []}

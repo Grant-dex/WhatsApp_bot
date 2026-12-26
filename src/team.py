@@ -201,17 +201,21 @@ def update_member(owner_id: str, user_id: str, *, role: Optional[str] = None, re
 _PRIVATE_READS = re.compile(r"/admin/api/(?:qr|proxy|netcheck|activity|bridge|setup-status|ops(?:/.*)?|audit|team/members)$")
 _SALES_WRITES = re.compile(
     r"/admin/api/(?:"
-    r"crm/customers(?:/\d+/(?:stage|grade|follow|owner))?|"
+    r"crm/customers(?:/\d+/(?:stage|grade|follow|owner|file))?|"
     r"customers/\d+/(?:ai-pause|status)|send-manual|"
     r"agent/(?:draft|review)/\d+/\d+|agent/workspace/\d+/\d+|agent/corrections|crm/demo/inbound|"
     r"orders(?:/\d+)?)$")
 _OWNER_ONLY = re.compile(r"/admin/api/team/(?:invite|members/.*)$")
 
 
+# 每个人都能管自己的密码和登录设备
+_SELF = re.compile(r"/admin/api/account/(?:password|sessions|sign-out-others)$")
+
+
 def allowed(role: str, method: str, path: str) -> bool:
     if not path.startswith("/admin/api/"):
         return True
-    if role == "owner":
+    if role == "owner" or _SELF.match(path):
         return True
     read = method in ("GET", "HEAD")
     if role == "admin":
@@ -226,7 +230,7 @@ def allowed(role: str, method: str, path: str) -> bool:
 # ── 操作记录 ────────────────────────────────────────────────────────────
 
 _LABELS = [
-    (r"/send-manual$", "发送消息"), (r"/crm/customers$", "新建客户"), (r"/crm/customers/\d+/stage$", "修改阶段"),
+    (r"/send-manual$", "发送消息"), (r"/crm/customers/\d+/file$", "发送文件"), (r"/crm/customers$", "新建客户"), (r"/crm/customers/\d+/stage$", "修改阶段"),
     (r"/crm/customers/\d+/grade$", "修改级别"), (r"/crm/customers/\d+/follow$", "调整跟进"),
     (r"/crm/customers/\d+/owner$", "分配客户"), (r"/customers/\d+/ai-pause$", "人工接管 / 恢复 AI"),
     (r"/customers/\d+/status$", "编辑客户"), (r"/customers/import$", "导入客户"), (r"/customers/\d+$", "删除客户"),
@@ -237,7 +241,7 @@ _LABELS = [
     (r"/team/invite$", "邀请同事"), (r"/team/members/", "修改团队成员"), (r"/agent/(?:draft|review|workspace)", "AI 草稿"),
     (r"/agent/corrections$", "提交资料纠错"), (r"/agent/corrections/\d+$", "审核资料纠错"),
     (r"/assistant/catalog$", "更新机型目录"), (r"/assistant/guides$", "更新售前手册"), (r"/assistant/switch$", "售前助手开关"), (r"/assistant/mcp-test$", "测试 MCP"),
-    (r"/followups/", "跟进计划"),
+    (r"/followups/", "跟进计划"), (r"/account/password$", "修改密码"), (r"/account/sign-out-others$", "退出其他设备"),
 ]
 
 

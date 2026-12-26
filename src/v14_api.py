@@ -9,14 +9,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import APIRouter, File, Query, Request, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+import accounts
 import backup
 import crm
 import crm_service
 import llm_meter
+import media
 import ops
 import presales_desk
 import team
@@ -55,6 +57,54 @@ def _has_key() -> bool:
 def _tenant_dir() -> Path:
     # 数据库在 <目录>/data/customers.db。以数据库的实际位置为准。
     return Path(get_config().database.path).resolve().parent.parent
+
+
+# ── 自己的账号 ──────────────────────────────────────────────────────────
+
+class NewPassword(BaseModel):
+    current: str = Field(max_length=200)
+    new: str = Field(max_length=200)
+
+
+def _my_session(request: Request) -> str:
+    return request.cookies.get(accounts.SESSION_COOKIE) or ""
+
+
+@router.post("/account/password")
+async def change_password(data: NewPassword, request: Request):
+    import auth
+    me = team.current()
+    key = (auth._client_ip(request), "password:" + me.email)
+    if auth._check_rate_limit(key):
+        return JSONResponse({"error": "输错次数过多，请几分钟后再试"}, status_code=429)
+    if not await asyncio.to_thread(accounts.authenticate, me.email, data.current):
+        auth._record_failure(key)
+        return JSONResponse({"error": "现在的密码不对"}, status_code=400)
+    try:
+        await asyncio.to_thread(accounts.update_password, me.email, data.new)  # 同时退出所有设备
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    auth._clear_failures(key)
+    token = await asyncio.to_thread(accounts.create_session, me.user_id, auth._client_ip(request), request.headers.get("user-agent", ""))
+    response = JSONResponse({"ok": True})
+    auth._set_session_cookie(response, token, request)
+    return response
+
+
+@router.get("/account/sessions")
+async def my_sessions(request: Request):
+    return {"items": await asyncio.to_thread(accounts.list_sessions, team.current().user_id, _my_session(request))}
+
+
+@router.post("/account/sign-out-others")
+async def sign_out_others(request: Request):
+    return {"ok": True, "count": await asyncio.to_thread(accounts.revoke_other_sessions, team.current().user_id, _my_session(request))}
+
+
+@router.get("/ops/access")
+async def access():
+    """其他设备能不能打开、用哪个地址打开。"""
+    return await asyncio.to_thread(ops.access)
 
 
 # ── 启动信息 ────────────────────────────────────────────────────────────
@@ -353,6 +403,40 @@ async def assistant_files(kind: Literal["catalog", "guides"], files: list[Upload
             return JSONResponse({"error": f"“{f.filename}”超过 20 MB"}, status_code=400)
         items.append((f.filename or "", content))
     return await _call(presales_desk.install, kind, items)
+
+
+@router.get("/crm/media/{conversation_id}")
+async def media_file(conversation_id: int):
+    try:
+        path, mime, name, inline = await asyncio.to_thread(media.find, conversation_id)
+    except LookupError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=404)
+    response = FileResponse(path, media_type=mime, filename=name,
+                            content_disposition_type="inline" if inline else "attachment")
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    if mime != "application/pdf":  # Chrome 自带的 PDF 阅读器在这条限制下打不开
+        response.headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'"
+    return response
+
+
+@router.post("/crm/customers/{cid}/file")
+async def send_customer_file(cid: int, file: UploadFile = File(...), caption: str = Form(default="", max_length=900)):
+    from send_service import send_manual_file
+    row = await asyncio.to_thread(lambda: crm_service.db().execute("SELECT phone FROM customers WHERE id=?", (cid,)).fetchone())
+    if not row:
+        return JSONResponse({"error": "没有找到这位客户"}, status_code=404)
+    data = await file.read(media.MAX_SEND + 1)
+    try:
+        item = await asyncio.to_thread(media.store, data, file.filename or "")
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    result = await send_manual_file(cid, row["phone"], item, data, caption.strip())
+    if result["status"] == "unknown":
+        result["error"] = "不确定有没有发出去。请先在手机上看一眼，确认没有发出再重发"
+    elif not result["ok"]:
+        offline = any(w in str(result["error"]) for w in ("unreachable", "认证", "connect"))
+        result["error"] = "WhatsApp 没有连上，文件没有发出去。连接好以后再发" if offline else f"文件没有发出去：{result['error']}"
+    return result
 
 
 class DemoMessage(BaseModel):

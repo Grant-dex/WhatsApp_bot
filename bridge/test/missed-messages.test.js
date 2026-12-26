@@ -15,6 +15,7 @@ const FAKE = `
 import { EventEmitter } from 'events';
 export const DisconnectReason = { loggedOut: 401 };
 export const useMultiFileAuthState = async () => ({ state: {}, saveCreds() {} });
+export const downloadMediaMessage = async m => { if (m.key.id === 'BROKEN') throw new Error('gone'); return Buffer.from('%PDF-1.7 demo'); };
 export function makeWASocket() {
   const ev = new EventEmitter();
   setTimeout(() => {
@@ -28,6 +29,8 @@ export function makeWASocket() {
       m('NIGHT', 'Need 500 kW', 8 * 3600), m('MINE', 'Will check', 7 * 3600, { fromMe: true }),
       m('OLD', 'last year', 300 * 86400), m('GROUP', 'x', 5, { remoteJid: '1@g.us' })] });
     ev.emit('messages.upsert', { type: 'notify', messages: [m('LIVE', 'Any news?', 1)] });
+    const file = id => ({ ...m(id, '', 0), message: { documentMessage: { mimetype: 'application/pdf', fileName: 'site plan.pdf', fileLength: 13 } } });
+    ev.emit('messages.upsert', { type: 'notify', messages: [file('PDF'), file('BROKEN')] });
   }, 50);
   return { ev, user: { id: '1:1@s.whatsapp.net' } };
 }
@@ -65,11 +68,16 @@ test('messages sent while the computer was off are stored, in order, under the r
     });
     let log = ''; child.stdout.on('data', c => { log += c; }); child.stderr.on('data', c => { log += c; });
     try {
-        for (let i = 0; i < 200 && got.length < 3; i++) await new Promise(r => setTimeout(r, 100));
-        assert.deepEqual(got.map(m => m.msg_id), ['NIGHT', 'MINE', 'LIVE'], log);
-        assert.deepEqual(got.map(m => m.from || m.to), Array(3).fill('971501234567'));
+        for (let i = 0; i < 200 && got.length < 5; i++) await new Promise(r => setTimeout(r, 100));
+        assert.deepEqual(got.map(m => m.msg_id), ['NIGHT', 'MINE', 'LIVE', 'PDF', 'BROKEN'], log);
+        assert.deepEqual(got.map(m => m.from || m.to), Array(5).fill('971501234567'));
         assert.equal(got[0].name, 'Omar');
         assert.equal(got[0].lid, '158392047712345@lid');
+        assert.equal(got[0].media, null);
+        assert.equal(got[3].media.name, 'site plan.pdf');
+        assert.match(got[3].media.file, /^[0-9a-f]{32}\.pdf$/);
+        assert.equal(fs.readFileSync(path.join(dir, 'data', 'media', got[3].media.file), 'utf8'), '%PDF-1.7 demo');
+        assert.deepEqual([got[4].media.error, got[4].media.file], ['failed', undefined]);
         assert.ok(Date.now() / 1000 - Number(got[0].timestamp) > 7 * 3600);
     } finally { child.kill('SIGKILL'); api.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });

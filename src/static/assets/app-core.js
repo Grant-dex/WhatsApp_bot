@@ -32,6 +32,37 @@ async function loadDesk() {
   if (!d.same) S.desk = d;
   return !d.same;
 }
+/* 新消息提醒：每台设备自己开关。响一声；浏览器允许时再弹系统通知，只写名字，不写内容。 */
+const Bell = {
+  seen: null, sound: null,
+  on() { try { return localStorage.getItem('bell') === '1'; } catch (e) { return false; } },
+  set(on) {
+    try { on ? localStorage.setItem('bell', '1') : localStorage.removeItem('bell'); } catch (e) { /* 无痕模式记不住 */ }
+    this.seen = null;
+    if (!on) return;
+    this.ring();
+    if ('Notification' in window && window.isSecureContext && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  },
+  ring() {
+    try {
+      this.sound ||= new (window.AudioContext || window.webkitAudioContext)(); this.sound.resume();
+      [[660, 0], [880, .14]].forEach(([hz, at]) => { const o = this.sound.createOscillator(), g = this.sound.createGain(), t = this.sound.currentTime + at; o.frequency.value = hz; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(this.sound.destination); o.start(t); o.stop(t + .32); });
+    } catch (e) { /* 没有声音设备 */ }
+  },
+  check() {
+    if (!S.desk || !this.on()) return;
+    const now = new Map(S.desk.rows.filter(r => r.last?.dir === 'inbound').map(r => [r.id, r.last.at])), old = this.seen; this.seen = now;
+    if (!old) return;
+    const fresh = S.desk.rows.filter(r => now.has(r.id) && now.get(r.id) !== old.get(r.id) && !(r.id === S.cid && S.page === 'desk' && !document.hidden));
+    if (!fresh.length) return;
+    this.ring();
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      const n = new Notification(fresh.length > 1 ? `${fresh.length} 位客户发来新消息` : `${fresh[0].name} 发来新消息`, { tag: 'inbox' });
+      n.onclick = () => { window.focus(); location.hash = 'desk/' + fresh[0].id; n.close(); };
+    }
+  },
+};
+window.addEventListener('pointerdown', () => { if (Bell.on()) { Bell.sound ||= new (window.AudioContext || window.webkitAudioContext)(); Bell.sound.resume(); } }, { once: true });
 const few = n => n > 999 ? '999+' : String(n);
 
 /* 只是告诉你一件事，不需要取消按钮 */
@@ -197,11 +228,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   await route();
   let round = 0;
   setInterval(async () => {
-    if (document.hidden) return;
+    if (document.hidden && !Bell.on()) return;
     try {
+      if (Bell.on() && !['home', 'desk'].includes(S.page)) await loadDesk();
       if (++round % 3 === 0) { S.me = await api('/crm/me'); await drawAlerts(); }
       if (S.refresh) await S.refresh();
-      drawTop();
+      drawTop(); Bell.check();
     } catch (e) { /* 短暂断开时保留当前画面 */ }
   }, 6000);
 });

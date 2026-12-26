@@ -155,11 +155,6 @@ def _origin_ok(request: Request) -> bool:
     return origin_host in allowed_hosts
 
 
-def _login_html() -> str:
-    path = Path(__file__).resolve().parent / "static" / "login.html"
-    return path.read_text(encoding="utf-8")
-
-
 # ── 页面 ────────────────────────────────────────────────────────────────
 
 @router.get("/login")
@@ -172,7 +167,8 @@ async def login_page(request: Request):
             resp = RedirectResponse("/", status_code=302)
             _set_session_cookie(resp, token, request)
             return resp
-    return HTMLResponse(_login_html())
+    from pages import page
+    return page("login.html")
 
 
 # ── 接口 ────────────────────────────────────────────────────────────────

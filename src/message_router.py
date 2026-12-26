@@ -42,10 +42,21 @@ def _sent_time(raw: Optional[str]) -> Optional[datetime]:
     return at if at < datetime.now() - timedelta(minutes=2) else None
 
 
+def _keep_media(conversation_id: int, item: Optional[dict]) -> None:
+    if not item:
+        return
+    try:
+        import media
+        media.record(conversation_id, item)
+    except Exception:
+        logger.warning("附件没有登记成功，消息本身已保存", exc_info=True)
+
+
 async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] = None, *,
                                   message_type: str = "text", defer_reply: bool = False,
                                   batch_text: Optional[str] = None, name: Optional[str] = None,
-                                  lid: Optional[str] = None, timestamp: Optional[str] = None) -> dict:
+                                  lid: Optional[str] = None, timestamp: Optional[str] = None,
+                                  media: Optional[dict] = None) -> dict:
     """Store an inbound message and decide whether the AI should answer.
 
     ``defer_reply``: the bridge is batching several quick messages from the same
@@ -71,6 +82,7 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
     )
     if inbound_id is None:
         return {"action": "ignore", "reason": "duplicate", "stored": False}
+    _keep_media(inbound_id, media)
 
     base = {"stored": True, "conversation_id": inbound_id,
             "customer_id": customer["id"]}
@@ -161,7 +173,7 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
 
 async def handle_outgoing_from_phone(phone: str, body: str, msg_id: Optional[str] = None,
                                      message_type: str = "text", *, lid: Optional[str] = None,
-                                     timestamp: Optional[str] = None) -> dict:
+                                     timestamp: Optional[str] = None, media: Optional[dict] = None) -> dict:
     """Record a message the salesperson sent from the phone (or another linked device).
 
     The bridge filters out the messages it sent itself, so anything arriving here
@@ -185,6 +197,7 @@ async def handle_outgoing_from_phone(phone: str, body: str, msg_id: Optional[str
     )
     if conv_id is None:
         return {"stored": False, "reason": "duplicate"}
+    _keep_media(conv_id, media)
 
     minutes = int(getattr(get_config().business, "human_takeover_minutes", 0) or 0)
     paused_until = None

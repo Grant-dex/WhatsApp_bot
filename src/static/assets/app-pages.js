@@ -148,9 +148,10 @@ Object.assign(S.act, {
 /* ── 设置 ── */
 let qrTimer;
 S.pages.settings = async () => {
-  const [bridge, model, tm, log, helper] = isAdmin() ? await Promise.all([
+  const mine = await api('/account/sessions').catch(() => ({ items: [] })), others = mine.items.filter(x => !x.here).length;
+  const [bridge, model, tm, log, helper, lan] = isAdmin() ? await Promise.all([
     api('/bridge').catch(() => ({ online: false })),  // 连接程序没启动时，设置页必须照样能打开
-    api('/ops/summary'), api('/team/members'), api('/audit'), api('/assistant')]) : [];
+    api('/ops/summary'), api('/team/members'), api('/audit'), api('/assistant'), api('/ops/access')]) : [];
   if (S.page !== 'settings') return;
   clearInterval(qrTimer);
   let theme = ''; try { theme = localStorage.getItem('theme') || ''; } catch (e) {}
@@ -163,13 +164,19 @@ S.pages.settings = async () => {
   ${assistantBlock(helper)}${mcpBlock(helper)}
   <div class="block"><h2>自动化</h2><div class="line"><div class="grow"><strong>${helper.review_only ? '自动准备草稿' : '自动回复客户'}</strong><p>${helper.review_only ? '关闭后，消息照常保存，打开对话时再起草' : '关闭后，消息照常保存，只是不自动回'}</p></div><button class="toggle" role="switch" aria-checked="${!S.me.paused}" aria-label="${helper.review_only ? '自动准备草稿' : '自动回复客户'}" data-act="bot2"><span class="sw ${S.me.paused ? '' : 'on'}"></span></button></div>
     <div class="line"><div class="grow"><strong>自动发送旧版跟进</strong><p>到期后不经你确认直接发出。建议关闭，用处理台里的跟进提醒</p></div><button class="toggle" role="switch" aria-checked="${S.me.auto_follow}" aria-label="自动发送旧版跟进" data-act="autofollow"><span class="sw ${S.me.auto_follow ? 'on' : ''}"></span></button></div></div>` : ''}
-  <div class="block"><h2>外观和账号</h2><br><div class="seg">${[['light', '浅色'], ['dark', '深色']].map(([k, l]) => `<button data-act="theme" data-k="${k}" aria-pressed="${(theme || 'light') === k}">${l}</button>`).join('')}</div><div class="line" style="margin-top:16px"><div class="grow"><strong>${esc(S.me.email)}</strong><p>${esc(S.me.role_label)}</p></div><button class="btn s" data-act="logout">退出登录</button></div></div></div>
+  <div class="block"><h2>外观和账号</h2><br><div class="seg">${[['light', '浅色'], ['dark', '深色']].map(([k, l]) => `<button data-act="theme" data-k="${k}" aria-pressed="${(theme || 'light') === k}">${l}</button>`).join('')}</div><div class="line" style="margin-top:16px"><div class="grow"><strong>${esc(S.me.email)}</strong><p>${esc(S.me.role_label)}</p></div><button class="btn s" data-act="logout">退出登录</button></div>
+    <div class="line"><div class="grow"><strong>新消息提醒</strong><p>只影响这台设备。页面开着时响一声</p></div><button class="toggle" role="switch" aria-checked="${Bell.on()}" aria-label="新消息提醒" data-act="bell"><span class="sw ${Bell.on() ? 'on' : ''}"></span></button></div>
+    <div class="line"><div class="grow"><strong>密码</strong><p>修改后，其他设备要重新登录</p></div><button class="btn s" data-act="password">修改</button></div>
+    <div class="line"><div class="grow"><strong>登录的设备</strong><p>${others ? `还有 ${others} 台：${esc([...new Set(mine.items.filter(x => !x.here).map(x => device(x.ua)))].slice(0, 3).join('、'))}` : '只有这一台'}</p></div>${others ? '<button class="btn s" data-act="signout">退出其他设备</button>' : ''}</div></div>
+  ${isAdmin() ? `<div class="block"><h2>用 iPad 或手机打开</h2>${lan.open ? `<p>连同一个 Wi-Fi，用相机扫码或输入地址，再登录</p>${lan.urls.map(u => `<div class="qr" data-url="${esc(u)}"><div></div><strong class="num">${esc(u)}</strong></div>`).join('') || '<p class="muted">没有找到局域网地址，请检查 Wi-Fi。</p>'}<p class="small muted">地址没有加密，只在家里或公司的 Wi-Fi 下用。</p>` : '<p>现在只有这台电脑能打开。想用 iPad 看，先关掉程序，再双击程序文件夹里的 start-for-ipad.command。</p>'}</div>` : ''}</div>
   ${isAdmin() ? `<div class="stack"><div class="block"><h2>团队</h2><p>同事用自己的账号登录，看到同一份客户数据</p>${tm.items.map(m => `<div class="line"><span class="av" style="${avStyle(m.email)}">${esc(initials(m.email).slice(0, 1))}</span><div class="grow"><strong class="cut" style="display:block">${esc(m.email)}</strong><p>${m.active ? (m.seen ? '最近使用：' + esc(dayName(m.seen)) : esc(S.me.email === m.email ? '你' : '')) : '已移除'}</p></div>${owner && m.role !== 'owner' && m.active ? `<select class="in s" data-change="role" data-id="${esc(m.id)}" aria-label="角色">${Object.entries(tm.roles).filter(([k]) => k !== 'owner').map(([k, v]) => `<option value="${k}" ${k === m.role ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn s plain bad" data-act="kick" data-id="${esc(m.id)}" data-email="${esc(m.email)}">移除</button>` : `<span class="tag">${esc(tm.roles[m.role])}</span>`}</div>`).join('')}
     ${owner ? '<br><button class="btn go" data-act="invite">邀请同事</button>' : ''}<details style="margin-top:14px" class="small"><summary class="muted">各角色能做什么</summary><p>管理员：除了增减成员，其他都可以。</p><p>销售：回复客户、改阶段和级别、管理订单。不能删除客户，也看不到密钥和费用。</p><p>只读：只能看。</p></details></div>
   <div class="block"><h2>操作记录</h2><p>谁在什么时候做了什么，不含消息内容</p>${log.items.slice(0, 12).map(l => `<div class="line small"><span class="grow">${esc(l.action)} ${esc(l.target || '')}${l.ok ? '' : ' <span class="tag bad">没成功</span>'}</span><span class="muted cut">${esc(l.actor)}</span><span class="muted">${esc(when(l.at))}</span></div>`).join('') || '<p class="muted">还没有记录。</p>'}</div>
   <div class="block"><h2>旧版后台</h2><p>批量推送、联系人清理和运行日志暂时还在旧版里</p><a class="btn" href="/classic">打开旧版</a></div></div>` : ''}</div></div>`;
+  $$('[data-url]').forEach(el => new QRCode($('div', el), { text: el.dataset.url, width: 168, height: 168 }));
   if (isAdmin() && !on) { showQr(); qrTimer = setInterval(showQr, 4000); }
 };
+const device = ua => /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? '安卓手机' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows 电脑' : '其他设备';
 const bridgeHelp = m => /依赖|npm/.test(m) ? '<p>连接 WhatsApp 要用的组件还没有安装。在程序文件夹里打开终端，运行下面这一行，装好后再点“开始连接”：</p><input class="in" readonly style="margin-top:12px" value="npm --prefix bridge install">'
   : /node/i.test(m) ? '<p>这台电脑还没有安装 Node.js。到 nodejs.org 下载安装长期支持版，再点“开始连接”。</p>' : `<p>${esc(m)}</p><p class="muted small" style="margin-top:8px">如果所在网络连不上 WhatsApp，先填“网络代理”再试。</p>`;
 async function showQr() {
@@ -198,6 +205,12 @@ Object.assign(S.act, {
     setTimeout(() => { form('把链接发给同事', `<p class="muted" style="margin-bottom:10px">只能用一次，7 天内有效。有链接的人就能加入，请单独发给本人。</p><input class="in" readonly value="${esc(url)}">${/localhost|127\.0\.0\.1/.test(location.hostname) ? '<p class="small" style="margin-top:10px">现在是本机地址，只有这台电脑能打开。部署到服务器后，同事才能从别处加入。</p>' : ''}`, '复制链接', async () => { await navigator.clipboard.writeText(url); toast('已复制'); }); $('#dialog input').select(); }, 0);
   }),
   kick: b => confirmBox('移除这位同事？', `${b.dataset.email} 会立即退出，不能再登录。客户数据不受影响。`, '移除', async () => { await api('/team/members/' + b.dataset.id, 'POST', { remove: true }); S.people = null; toast('已移除'); await route(); }),
+  bell: async () => { const v = !Bell.on(); Bell.set(v); toast(v ? '已打开，刚才那一声就是提示音' : '已关闭'); await route(); },
+  password: () => form('修改密码', `<label class="f"><span>现在的密码</span><input class="in" name="current" type="password" autocomplete="current-password" required></label><label class="f"><span>新密码，至少 8 位</span><input class="in" name="new" type="password" autocomplete="new-password" minlength="8" required></label><label class="f"><span>再输一次新密码</span><input class="in" name="again" type="password" autocomplete="new-password" minlength="8" required></label>`, '修改', async v => {
+    if (v.new !== v.again) throw new Error('两次输入的新密码不一样');
+    await api('/account/password', 'POST', { current: v.current, new: v.new }); toast('密码已修改，其他设备要重新登录'); await route();
+  }),
+  signout: () => confirmBox('退出其他设备？', '那些设备要重新输入密码才能打开。这台不受影响。', '退出', async () => { await api('/account/sign-out-others', 'POST', {}); toast('已退出其他设备'); await route(); }),
   logout: async () => { await fetch('/api/auth/logout', { method: 'POST' }); location.href = '/login'; },
 });
 S.change.role = async b => { await api('/team/members/' + b.dataset.id, 'POST', { role: b.value }); toast('角色已修改'); };

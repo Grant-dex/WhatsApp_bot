@@ -48,7 +48,7 @@ function revealPicked() {
 }
 
 const composerHtml = () => canEdit() ? `<div class="compose"><textarea id="box" placeholder="写回复${matchMedia('(pointer:coarse)').matches ? '' : `，${isMac ? '⌘' : 'Ctrl'} + Enter 发送`}" aria-label="回复内容"></textarea>
-  <div class="row wrap">${S.me.agent.on ? '' : '<button class="btn s" data-act="draft">让 AI 起草</button>'}<button class="btn s plain" data-act="noreply" id="noreply" hidden>不用回复</button><span class="grow"></span><button class="btn s plain hide-m" data-act="next">跳过，看下一位</button><button class="btn go" data-act="send">${icon('send')}发送</button></div></div>` : '<div class="compose muted">你的角色是只读，不能发送消息。</div>';
+  <div class="row wrap"><button class="icon-btn" data-act="attach" aria-label="发送图片或文件" title="发送图片或文件">${icon('clip')}</button><input type="file" id="pickfile" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip,.dwg,.mp4">${S.me.agent.on ? '' : '<button class="btn s" data-act="draft">让 AI 起草</button>'}<button class="btn s plain" data-act="noreply" id="noreply" hidden>不用回复</button><span class="grow"></span><button class="btn s plain hide-m" data-act="next"><span><span class="hide-t">跳过，看</span>下一位</span></button><button class="btn go" data-act="send">${icon('send')}发送</button></div></div>` : '<div class="compose muted">你的角色是只读，不能发送消息。</div>';
 
 S.pages.desk = async (arg, changed) => {
   await loadDesk(); S.all = S.all || S.desk.rows;
@@ -109,12 +109,30 @@ function drawChat(first) {
   const status = { failed: '没有发出去', unknown: '结果不明，请先看手机', pending: '发送中' };
   box.innerHTML = (d.more ? '<button class="btn s older" data-act="older">看更早的消息</button>' : '') + (d.messages.map(m => {
     const n = dayName(m.sent_at), head = n !== day ? `<div class="day">${esc(day = n)}</div>` : '', out = m.direction === 'outbound';
-    const type = { image: '图片', audio: '语音', video: '视频', document: '文件' }[m.message_type];
-    return `${head}<div class="m ${out ? 'out' : ''} ${esc(m.status)}" id="m${m.id}">${type ? `<b>${type}（请在手机上查看）</b> ` : ''}${linked(m.content)}<small>${hm(m.sent_at)}${out ? (m.ai_generated ? ' AI' : ' 人工') : ''}${out && status[m.status] ? ' ' + status[m.status] : ''}</small></div>`;
+    return `${head}<div class="m ${out ? 'out' : ''} ${esc(m.status)}" id="m${m.id}">${attached(m)}<small>${hm(m.sent_at)}${out ? (m.ai_generated ? ' AI' : ' 人工') : ''}${out && status[m.status] ? ' ' + status[m.status] : ''}</small></div>`;
   }).join('') || '<div class="q-empty">还没有消息。在下面写第一条，或者等客户先发来。</div>');
   if ($('#noreply')) $('#noreply').hidden = d.plan.state !== 'reply';
   drawTip();
-  if (stick) box.scrollTop = box.scrollHeight;
+  if (stick) {
+    box.scrollTop = box.scrollHeight;
+    // 图片加载完会变高，仍然停在最新一条
+    $$('img,video', box).forEach(x => x.addEventListener(x.tagName === 'IMG' ? 'load' : 'loadedmetadata', () => { box.scrollTop = box.scrollHeight; }, { once: true }));
+  }
+}
+
+/* 图片、语音、视频和文件。没下载到的，说明去哪里看。 */
+const KIND = { image: '图片', audio: '语音', video: '视频', document: '文件', sticker: '贴纸' };
+const bytes = n => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n ? `${Math.max(1, Math.round(n / 1024))} KB` : '';
+function attached(m) {
+  const kind = KIND[m.message_type], f = m.media, url = `/admin/api/crm/media/${m.id}`;
+  if (!kind) return linked(m.content);
+  let words = m.content.replace(/^\[[^\]]{1,6}\]\s*/, ''); if (f?.name && words.startsWith(f.name)) words = words.slice(f.name.length).trim();
+  const note = words ? `<span class="cap">${linked(words)}</span>` : '';
+  if (!f?.ok) return `<b>${kind}</b> ${esc(f?.error === 'too_large' ? '超过 50 MB，请在手机上查看' : '请在手机上查看')}${f?.name ? `<span class="cap">${esc(f.name)}</span>` : ''}${note}`;
+  if (f.inline && f.mime.startsWith('image/')) return `<a class="pic" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${words ? esc(words) : m.direction === 'outbound' ? '发出的图片' : '客户发来的图片'}" loading="lazy"></a>${note}`;
+  if (f.inline && f.mime.startsWith('audio/')) return `<audio controls preload="none" src="${url}" aria-label="语音"></audio>${note}`;
+  if (f.inline && f.mime.startsWith('video/')) return `<video controls preload="metadata" playsinline src="${url}" aria-label="视频"></video>${note}`;
+  return `<a class="file" href="${url}" ${f.inline ? 'target="_blank" rel="noopener"' : 'download'}>${icon('doc')}<span class="grow"><b>${esc(f.name || kind)}</b><i>${esc([f.mime === 'application/pdf' ? 'PDF' : '', bytes(f.size)].filter(Boolean).join('，'))}</i></span></a>${note}`;
 }
 
 /* 网址可以点开。先转义再加链接，客户发来的内容不会变成页面代码。 */
@@ -227,6 +245,25 @@ Object.assign(S.act, {
       const why = `<p class="muted">${esc(/unreachable|auth|connect/i.test(r.error || '') ? 'WhatsApp 没有连上。连接好以后再点发送，内容已经替你留在输入框里。' : r.error || '原因不明，内容已经留在输入框里。')}</p>`;
       if (isAdmin()) form('消息没有发出去', why, '去连接 WhatsApp', () => { location.hash = 'settings'; }); else notice('消息没有发出去', why);
     }
+  },
+  attach: () => {
+    const input = $('#pickfile'), d = S.detail; input.value = '';
+    input.onchange = () => {
+      const f = input.files[0]; if (!f) return;
+      if (f.size > 20 * 1048576) return notice('文件太大', '<p class="muted">最大 20 MB。请压缩后再发，或者发网盘链接。</p>');
+      const pic = f.type.startsWith('image/') && /\.(jpe?g|png|webp)$/i.test(f.name), url = pic ? URL.createObjectURL(f) : '';
+      form(`发给 ${d.name}`, `${pic ? `<img class="preview" src="${url}" alt="要发送的图片">` : ''}<p class="row">${pic ? '' : icon('doc')}<strong class="cut">${esc(f.name)}</strong><span class="muted small">${bytes(f.size)}</span></p>
+        <label class="f" style="margin-top:14px"><span>附一句话（可不填）</span><textarea class="in" name="caption" rows="2" maxlength="900"></textarea></label>`, '发送', async v => {
+        const body = new FormData(); body.append('file', f); body.append('caption', v.caption || '');
+        let r;
+        try { r = await api(`/crm/customers/${d.id}/file`, 'POST', body, 130000); }
+        catch (e) { if (S.cid === d.id) reloadChat(); throw e; }
+        if (S.cid === d.id) await reloadChat();
+        toast('已发送');
+      });
+      if (url) $('#dialog').addEventListener('close', () => URL.revokeObjectURL(url), { once: true });
+    };
+    input.click();
   },
   draft: async b => {
     const d = S.detail, last = d.messages.at(-1);

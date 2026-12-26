@@ -157,6 +157,20 @@ function batchPayloads(phone, items) {
     });
 }
 
+const EXT = {
+    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4',
+    'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'application/pdf': 'pdf',
+};
+
+/** What a media message says about its file, or null when it carries none. */
+function mediaInfo(rawMsg) {
+    const m = unwrapMessage(rawMsg) || {};
+    const node = m.imageMessage || m.videoMessage || m.audioMessage || m.documentMessage || m.stickerMessage;
+    if (!node) return null;
+    const mime = String(node.mimetype || 'application/octet-stream').split(';')[0].trim().toLowerCase();
+    return { mime, name: String(node.fileName || ''), size: seconds(node.fileLength), ext: EXT[mime] || 'bin' };
+}
+
 function generateMessageId(randomBytes) {
     return '3EB0' + randomBytes(9).toString('hex').toUpperCase();
 }
@@ -171,5 +185,6 @@ module.exports = {
     createSentIdTracker,
     createBatcher,
     batchPayloads,
+    mediaInfo,
     generateMessageId,
 };

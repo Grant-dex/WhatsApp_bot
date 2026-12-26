@@ -288,6 +288,24 @@ def revoke_session(token: str) -> None:
         conn.commit()
 
 
+def list_sessions(user_id: str, token: str) -> List[Dict]:
+    """这个账号登录着的设备，最近用过的在前。"""
+    conn, mine = get_conn(), _hash_token(token)
+    with _lock:
+        rows = conn.execute("SELECT token_hash,created_at,last_seen,ip,ua FROM sessions WHERE user_id=? AND expires_at>? "
+                            "ORDER BY last_seen DESC", (user_id, datetime.now().isoformat(timespec="seconds"))).fetchall()
+    return [{"here": r["token_hash"] == mine, "since": r["created_at"], "seen": r["last_seen"], "ip": r["ip"], "ua": r["ua"]}
+            for r in rows]
+
+
+def revoke_other_sessions(user_id: str, token: str) -> int:
+    conn = get_conn()
+    with _lock:
+        count = conn.execute("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", (user_id, _hash_token(token))).rowcount
+        conn.commit()
+    return count
+
+
 def revoke_all_sessions(user_id: str) -> None:
     conn = get_conn()
     with _lock:

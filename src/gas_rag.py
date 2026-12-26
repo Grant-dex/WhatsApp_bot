@@ -81,7 +81,7 @@ def sheet_rows(rows):
 
 def records(path):
     if path.suffix.lower() == '.pdf':
-        from PyPDF2 import PdfReader
+        from pdf_reader import PdfReader
         with path.open('rb') as stream:
             for page, obj in enumerate(PdfReader(stream).pages, 1):
                 fields = {}

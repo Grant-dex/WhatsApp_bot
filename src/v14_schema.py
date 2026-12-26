@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS audit_log (
     action TEXT NOT NULL, target TEXT, ok INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log(at);
+CREATE TABLE IF NOT EXISTS message_media (
+    conversation_id INTEGER PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    file TEXT, mime TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', size INTEGER NOT NULL DEFAULT 0, error TEXT
+);
 """
 
 _lock = threading.Lock()

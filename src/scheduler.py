@@ -10,7 +10,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import logging
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Iterator, Optional
 
@@ -18,6 +18,7 @@ import tenancy
 from tenancy import Tenant
 
 from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.triggers.date import DateTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 
 from bot_state import is_paused, is_proactive_followups_enabled, was_batch_pushed_today
@@ -276,6 +277,8 @@ def start_scheduler():
         trigger=IntervalTrigger(hours=24, start_date=f"{datetime.now().strftime('%Y-%m-%d')} 03:20:00"),
         id="nightly_ops", replace_existing=True
     )
+    scheduler.add_job(run_catch_up_backup, trigger=DateTrigger(run_date=datetime.now() + timedelta(minutes=3)),
+                      id="catch_up_backup", misfire_grace_time=3600, replace_existing=True)
     scheduler.start()
     logger.info(f"Scheduler started: every {config.scheduler.followup_check_interval_minutes}min "
                 f"+ daily agent workflow at 08:00 + daily auto-batch at 10:00 "
@@ -299,10 +302,29 @@ def _nightly_ops_once():
     import ops
     backup.run(Path(get_config().database.path).resolve().parent.parent, get_config().database.path)
     ops.evaluate_and_save()
+    import media
+    media.sweep()
 
 
 def run_nightly_ops():
     _run_for_tenants(_nightly_ops_once)
+    import backup
+    import tenancy
+    try:
+        backup.accounts_copy(tenancy.base_data_dir())
+    except Exception:
+        logger.exception("账号库备份失败")
+
+
+def _catch_up_backup_once():
+    import backup
+    if backup.overdue(Path(get_config().database.path).resolve().parent.parent):
+        _nightly_ops_once()
+
+
+def run_catch_up_backup():
+    """夜里电脑关着，定时备份就不会跑。启动后补一次，超过 20 小时没备份才做。"""
+    _run_for_tenants(_catch_up_backup_once)
 
 
 async def auto_batch_push():
