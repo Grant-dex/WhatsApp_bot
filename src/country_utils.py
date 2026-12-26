@@ -361,8 +361,12 @@ def get_country_from_phone(phone: str) -> dict:
     # Clean the phone number
     phone = str(phone).strip()
 
+    # WhatsApp 的匿名编号不是电话号码，不能拿来猜国家
+    if phone.endswith("@lid"):
+        return result
+
     # Remove WhatsApp suffixes
-    for suffix in ("@lid", "@c.us", "@s.whatsapp.net"):
+    for suffix in ("@c.us", "@s.whatsapp.net"):
         if phone.endswith(suffix):
             phone = phone[:-len(suffix)]
             break

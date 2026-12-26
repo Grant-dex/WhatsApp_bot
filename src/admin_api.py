@@ -595,7 +595,9 @@ async def delete_customer(customer_id: int):
     deleted = delete_customer_cascade(customer_id)
     if not deleted:
         return {"ok": False, "error": "客户不存在"}
-    logger.info(f"Deleted customer #{customer_id}: {deleted['name']} ({deleted['phone']}) — all related records removed")
+    logger.info("Deleted customer #%s and all related records", customer_id)
+    import media
+    media.sweep()
     return {"ok": True, "deleted": deleted}
 
 
@@ -604,6 +606,8 @@ async def delete_customer_conversations(customer_id: int):
     from database import db_write
     with db_write() as conn:
         conn.execute("DELETE FROM conversations WHERE customer_id=?", (customer_id,))
+    import media
+    media.sweep()
     return {"ok": True}
 
 
@@ -1003,7 +1007,7 @@ def _process_uploaded_docs_sync(file_items: list[tuple[str, bytes]]) -> dict:
             if ext in ("txt", "md", "markdown"):
                 content = content_bytes.decode("utf-8-sig")
             elif ext == "pdf":
-                from PyPDF2 import PdfReader
+                from pdf_reader import PdfReader
                 reader = PdfReader(io.BytesIO(content_bytes))
                 if reader.is_encrypted:
                     try:

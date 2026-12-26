@@ -69,6 +69,26 @@ function classifyMessage(rawMsg) {
     return { type, text: caption.trim() ? `${label} ${caption.trim()}` : label };
 }
 
+/** WhatsApp timestamps are numbers or protobuf Longs. Returns whole seconds, 0 when missing. */
+function seconds(raw) {
+    const n = raw && typeof raw.toNumber === 'function' ? raw.toNumber() : Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+/** "971…:12@s.whatsapp.net" -> "971…". Anonymous "…@lid" ids keep their suffix so they are never taken for a phone number. */
+function barePhone(jid) {
+    const value = String(jid || '').replace(/:\d+(?=@)/, '');
+    return value.replace(/@s\.whatsapp\.net$/, '').replace(/@c\.us$/, '');
+}
+
+/** The customer's phone for a chat, plus the anonymous id when WhatsApp gave both. */
+function chatPhone(key) {
+    const main = barePhone(key.remoteJid), other = barePhone(key.remoteJidAlt);
+    if (!main.endsWith('@lid')) return { phone: main, lid: other.endsWith('@lid') ? other : null };
+    if (other && !other.includes('@')) return { phone: other, lid: main };
+    return { phone: main, lid: null };
+}
+
 /** Remembers ids of messages this bridge sent, so their echoes are not mistaken for human replies. */
 function createSentIdTracker(ttlMs = 10 * 60 * 1000, maxSize = 5000) {
     const ids = new Map();
@@ -113,6 +133,7 @@ function createBatcher(onFlush, { quietMs = 6000, maxWaitMs = 20000, timers = { 
             const remaining = Math.max(0, entry.first + maxWaitMs - now());
             entry.timer = timers.setTimeout(() => flush(key), Math.min(quietMs, remaining));
         },
+        flush,
         flushAll() { for (const key of Array.from(pending.keys())) flush(key); },
         get size() { return pending.size; },
     };
@@ -136,6 +157,20 @@ function batchPayloads(phone, items) {
     });
 }
 
+const EXT = {
+    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4',
+    'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'application/pdf': 'pdf',
+};
+
+/** What a media message says about its file, or null when it carries none. */
+function mediaInfo(rawMsg) {
+    const m = unwrapMessage(rawMsg) || {};
+    const node = m.imageMessage || m.videoMessage || m.audioMessage || m.documentMessage || m.stickerMessage;
+    if (!node) return null;
+    const mime = String(node.mimetype || 'application/octet-stream').split(';')[0].trim().toLowerCase();
+    return { mime, name: String(node.fileName || ''), size: seconds(node.fileLength), ext: EXT[mime] || 'bin' };
+}
+
 function generateMessageId(randomBytes) {
     return '3EB0' + randomBytes(9).toString('hex').toUpperCase();
 }
@@ -143,9 +178,13 @@ function generateMessageId(randomBytes) {
 module.exports = {
     MEDIA_LABELS,
     unwrapMessage,
+    seconds,
+    barePhone,
+    chatPhone,
     classifyMessage,
     createSentIdTracker,
     createBatcher,
     batchPayloads,
+    mediaInfo,
     generateMessageId,
 };

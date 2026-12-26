@@ -443,6 +443,23 @@ async def send_manual_message(customer_id: Optional[int], phone: str, message: s
     }
 
 
+async def send_manual_file(customer_id: int, phone: str, item: dict, data: bytes, caption: str = "") -> dict:
+    """人工发给客户的图片或文件。记录方式和文字消息相同。"""
+    import media
+    from bridge_client import send_file
+    kind = "image" if item["mime"].startswith("image/") and item["mime"] != "image/vnd.dwg" else \
+        "video" if item["mime"].startswith("video/") else "document"
+    label = {"image": "[图片]", "video": "[视频]"}.get(kind, f"[文件] {item['name']}")
+    conversation_id = save_message(customer_id, "outbound", f"{label} {caption}".strip(), ai_generated=False,
+                                   status="pending", send_kind="manual", message_type=kind)
+    media.record(conversation_id, item)
+    bridge = _normalize_bridge_result(await send_file(phone, data, item["mime"], item["name"], caption))
+    update_message_delivery(conversation_id, bridge["status"], whatsapp_msg_id=bridge["message_id"],
+                            error_message=bridge["error"])
+    return {"ok": bridge["status"] == "sent", "status": bridge["status"], "conversation_id": conversation_id,
+            "error": bridge["error"]}
+
+
 def apply_delivery_receipt(conversation_id: Optional[int], status: str,
                            whatsapp_msg_id: Optional[str] = None,
                            error: Optional[str] = None,

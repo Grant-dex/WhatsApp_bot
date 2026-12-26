@@ -266,7 +266,7 @@ class PermissionTests(unittest.TestCase):
         cases = [  # 方法, 路径, 管理员, 销售, 只读
             ("GET", "/crm/desk", 1, 1, 1), ("GET", "/qr", 1, 0, 0), ("GET", "/proxy", 1, 0, 0), ("GET", "/ops/summary", 1, 0, 0),
             ("GET", "/ops/backup/x.zip", 1, 0, 0), ("GET", "/audit", 1, 0, 0), ("GET", "/activity", 1, 0, 0),
-            ("POST", "/send-manual", 1, 1, 0), ("POST", "/crm/customers/3/stage", 1, 1, 0), ("PUT", "/orders/3", 1, 1, 0),
+            ("POST", "/send-manual", 1, 1, 0), ("POST", "/crm/customers/3/file", 1, 1, 0), ("GET", "/crm/media/3", 1, 1, 1), ("GET", "/ops/access", 1, 0, 0), ("POST", "/account/password", 1, 1, 1), ("POST", "/crm/customers/3/stage", 1, 1, 0), ("PUT", "/orders/3", 1, 1, 0),
             ("DELETE", "/orders/3", 1, 0, 0), ("DELETE", "/customers/3", 1, 0, 0), ("POST", "/setup", 1, 0, 0),
             ("POST", "/ops/model", 1, 0, 0), ("POST", "/bot-state/toggle", 1, 0, 0), ("POST", "/some/new/endpoint", 1, 0, 0),
             ("POST", "/followups/batch/start", 1, 0, 0), ("POST", "/team/invite", 0, 0, 0), ("POST", "/team/members/abc", 0, 0, 0)]
@@ -572,3 +572,87 @@ class ForeignParameterTests(unittest.TestCase):
             for question, field in (("ما هو جهد BG-090؟", "Voltage"), ("كم وزن BG-090؟", "Dry weight"), ("¿Qué voltaje tiene BG-090?", "Voltage"), ("Peso do BG-090?", "Dry weight")):
                 got = gas_rag.answer(question, index, None)
                 self.assertEqual((got["action"], [s["field"] for s in got["sources"]]), ("answer", [field]), question)
+
+
+MEDIA_PROBE = r"""
+import asyncio, json, os, time
+from unittest.mock import AsyncMock, patch
+from fastapi.testclient import TestClient
+import api_server, accounts, backup, tenancy
+from pathlib import Path
+app = api_server.app
+def client(ip="127.0.0.1"): return TestClient(app, client=(ip, 50000))
+boss, ipad, other, A = client(), client("192.168.1.9"), client(), "/admin/api"
+root = Path(os.environ["WHATSAPP_BOT_DATA_DIR"]); folder = root / "data" / "media"
+P = {"email":"boss@example.com","password":"password123"}
+boss.post("/api/auth/bootstrap", json=P); other.post("/api/auth/register", json={"email":"o@example.com","password":"password123"})
+out = {}
+# 收到的文件
+from message_router import handle_incoming_message
+folder.mkdir(parents=True)
+png, page = "a"*32 + ".png", "b"*32 + ".bin"
+(folder/png).write_bytes(b"\x89PNG demo"); (folder/page).write_bytes(b"<script>alert(1)</script>")
+(root/"secret.txt").write_text("x")
+async def feed():
+    send = lambda mid, media, kind: handle_incoming_message("971500000101", "[x]", mid, message_type=kind, name="Omar", media=media)
+    me = accounts.get_user_by_email("boss@example.com")
+    t = tenancy.set_current(tenancy.Tenant(me["id"], me["email"], Path(me["data_dir"])))
+    try: return [(await send(*a))["conversation_id"] for a in (
+        ("M1", {"file":png,"mime":"image/png","name":"","size":9}, "image"),
+        ("M2", {"file":page,"mime":"text/html; charset=utf-8","name":"../../a\u202egpj.html","size":9}, "document"),
+        ("M3", {"file":"../../secret.txt","mime":"image/png","name":"","size":1}, "image"),
+        ("M4", {"mime":"video/mp4","name":"","size":99,"error":"too_large"}, "video"))]
+    finally: tenancy.reset_current(t)
+m1, m2, m3, m4 = asyncio.run(feed())
+cid = boss.get(A+"/crm/desk").json()["rows"][0]["id"]
+r = boss.get(f"{A}/crm/media/{m1}"); out["image"] = [r.status_code, r.headers["content-type"], r.headers["content-disposition"].split(";")[0]]
+r = boss.get(f"{A}/crm/media/{m2}"); out["html"] = [r.status_code, r.headers["content-type"], r.headers["content-disposition"].split(";")[0], "/" in r.headers["content-disposition"].split("=",1)[1]]
+out["traversal"] = boss.get(f"{A}/crm/media/{m3}").status_code
+out["other"] = [other.get(f"{A}/crm/media/{m1}").status_code, client().get(f"{A}/crm/media/{m1}").status_code]
+out["seen"] = [bool(m.get("media") and m["media"]["ok"]) for m in boss.get(f"{A}/crm/customers/{cid}").json()["messages"]]
+out["leak"] = png in boss.get(f"{A}/crm/customers/{cid}").text
+# 发送文件
+def send(name, data, result):
+    with patch("bridge_client.send_file", AsyncMock(return_value=result)) as f:
+        r = boss.post(f"{A}/crm/customers/{cid}/file", files={"file":(name, data)}, data={"caption":"see page 2"})
+        return r.status_code, r.json(), f
+ok = {"status":"sent","message_id":"W1","error":None}
+code, body, f = send("Quotation 500kW.pdf", b"%PDF-1.7", ok)
+out["send"] = [code, body["status"], f.call_args.args[0], f.call_args.args[2:]]
+last = boss.get(f"{A}/crm/customers/{cid}").json()["messages"][-1]; out["row"] = [last["content"], last["status"], last["media"]["name"]]
+out["unknown"] = send("a.pdf", b"%PDF", {"status":"unknown","message_id":None,"error":"timeout"})[1]["error"][:6]
+out["refused"] = [send(n, d, ok)[0] for n, d in (("virus.exe", b"MZ"), ("page.html", b"<p>"), ("fake.pdf", b"MZ"), ("empty.pdf", b""))]
+# 删除客户后，文件也删掉
+for f in folder.iterdir(): os.utime(f, (time.time()-3600,)*2)
+boss.delete(f"{A}/customers/{cid}"); out["left"] = len(list(folder.iterdir()))
+# 密码和设备
+out["ipad"] = ipad.post("/api/auth/login", json=P).status_code
+out["devices"] = [x["here"] for x in boss.get(A+"/account/sessions").json()["items"]].count(False)
+out["wrong"] = boss.post(A+"/account/password", json={"current":"nope","new":"newpassword1"}).status_code
+out["short"] = boss.post(A+"/account/password", json={"current":"password123","new":"123"}).status_code
+out["changed"] = boss.post(A+"/account/password", json={"current":"password123","new":"newpassword1"}).status_code
+out["still_in"] = [boss.get(A+"/crm/me").status_code, ipad.get(A+"/crm/me").status_code]
+out["old_password"] = client().post("/api/auth/login", json=P).status_code
+ipad.post("/api/auth/login", json={**P, "password":"newpassword1"}); out["signout"] = boss.post(A+"/account/sign-out-others", json={}).json()["count"]
+out["after"] = [boss.get(A+"/crm/me").status_code, ipad.get(A+"/crm/me").status_code]
+out["csp"] = ["script-src 'self';" in boss.get(p).headers.get("content-security-policy","") for p in ("/", "/join")] + ["script-src 'self';" in client().get("/login").headers.get("content-security-policy","")]
+out["accounts_backup"] = backup.accounts_copy(root).stat().st_size > 0
+print("RESULT"+json.dumps(out, ensure_ascii=False))
+"""
+
+
+class MediaAndAccountTest(unittest.TestCase):
+    def test_full_flow(self):
+        with tempfile.TemporaryDirectory() as data:
+            env = {**os.environ, "WHATSAPP_BOT_DATA_DIR": data, "PYTHONPATH": str(ROOT / "src"), "WA_ALLOW_SIGNUP": "1", "GAS_V8": "1"}
+            env.pop("WA_SIGNUP_CODE", None)
+            p = subprocess.run([sys.executable, "-c", MEDIA_PROBE], env=env, cwd=ROOT, capture_output=True, text=True, timeout=180)
+        self.assertEqual(p.returncode, 0, p.stderr[-3000:])
+        self.assertEqual(json.loads(p.stdout.split("RESULT")[1]), {
+            "image": [200, "image/png", "inline"], "html": [200, "application/octet-stream", "attachment", False],
+            "traversal": 404, "other": [404, 401], "seen": [True, True, False, False], "leak": False,
+            "send": [200, "sent", "971500000101", ["application/pdf", "Quotation 500kW.pdf", "see page 2"]],
+            "row": ["[文件] Quotation 500kW.pdf see page 2", "sent", "Quotation 500kW.pdf"], "unknown": "不确定有没有",
+            "refused": [400, 400, 400, 400], "left": 0,
+            "ipad": 200, "devices": 1, "wrong": 400, "short": 400, "changed": 200, "still_in": [200, 401], "old_password": 401,
+            "signout": 1, "after": [200, 401], "csp": [True, True, True], "accounts_backup": True})

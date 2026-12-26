@@ -8,6 +8,11 @@ from fastapi.staticfiles import StaticFiles
 STATIC = Path(__file__).resolve().parent / "static"
 
 
+# 只运行自己的脚本，只连自己的服务。万一有内容没转义，也变不成能执行的代码
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+       "font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+
+
 def page(name: str) -> HTMLResponse:
     """给脚本和样式的地址加上文件时间。文件一变，地址就变，旧缓存自然失效。"""
     def versioned(m):
@@ -16,7 +21,7 @@ def page(name: str) -> HTMLResponse:
         except OSError:
             return m[0]
     text = re.sub(r'(/assets/[\w.-]+\.(?:js|css))(")', versioned, (STATIC / name).read_text(encoding="utf-8"))
-    return HTMLResponse(text, headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(text, headers={"Cache-Control": "no-cache", "Content-Security-Policy": CSP})
 
 
 class Assets(StaticFiles):

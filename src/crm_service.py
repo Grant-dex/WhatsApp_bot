@@ -8,6 +8,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 import crm
+import media
 from country_utils import get_country_from_phone
 from database import db_write
 from v14_schema import db
@@ -100,7 +101,7 @@ def rows(ids: Optional[list[int]] = None, now: Optional[datetime] = None) -> lis
         plan = crm.follow_plan(msgs, grade, stage, c["status"], now, c["snooze_until"], c["follow_stop"])
         last = msgs[-1] if msgs else None
         out.append({
-            "id": c["id"], "name": c["name"], "phone": c["phone"], "company": c["company"] or "",
+            "id": c["id"], "name": "未公开号码的客户" if c["name"] == c["phone"] and c["phone"].endswith("@lid") else c["name"], "phone": c["phone"], "company": c["company"] or "",
             "status": c["status"], "notes": c["notes"] or "", "ai_paused_until": c.get("ai_paused_until"),
             "grade": grade, "auto_grade": calc["grade"], "grade_manual": c["grade_manual"],
             "grade_label": crm.GRADES[grade][0], "score": calc["score"], "stage": stage,
@@ -248,6 +249,7 @@ def detail(cid: int, limit: int = 200) -> Optional[dict]:
     if r["plan"]["state"] in ("due", "scheduled"):
         r["plan"]["draft"] = crm.follow_draft(msgs, r, r["stage"], r["plan"]["step"], r["name"])
     r["local"] = local_time(r["phone"])
+    media.attach(msgs)
     r["messages"] = msgs
     r["order_list"] = [dict(x) for x in conn.execute(
         "SELECT id,order_no,product,quantity,total_amount,currency,status,delivery_date FROM orders "

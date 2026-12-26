@@ -10,7 +10,7 @@ import sqlite3
 import sys
 import tempfile
 import zipfile
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -57,6 +57,26 @@ def run(data_dir: Path, db_path: Optional[Path] = None, keep: int = KEEP) -> Pat
     return out
 
 
+def accounts_copy(root: Path) -> Optional[Path]:
+    """登录账号和团队成员在单独的库里，也要备份，否则换电脑后要重新邀请同事。"""
+    source = Path(root) / "accounts.db"
+    if not source.is_file():
+        return None
+    folder = Path(root) / "backups"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"accounts-{datetime.now():%Y%m%d-%H%M%S}.db"
+    _copy_db(source, target)
+    os.chmod(target, 0o600)
+    for old in sorted(folder.glob("accounts-*.db"))[:-KEEP]:
+        old.unlink()
+    return target
+
+
+def overdue(data_dir: Path, hours: float = 20) -> bool:
+    items = listing(data_dir)
+    return not items or datetime.now() - datetime.fromisoformat(items[0]["at"]) > timedelta(hours=hours)
+
+
 def listing(data_dir: Path) -> list[dict]:
     files = sorted((Path(data_dir) / "backups").glob("backup-*.zip"), reverse=True)
     return [{"name": f.name, "size": f.stat().st_size,
@@ -98,16 +118,9 @@ def main() -> int:
         except Exception as exc:
             failed += 1
             print("备份失败", folder, exc, file=sys.stderr)
-    accounts_db = root / "accounts.db"
-    if accounts_db.is_file():
-        folder = root / "backups"
-        folder.mkdir(exist_ok=True)
-        target = folder / f"accounts-{datetime.now():%Y%m%d-%H%M%S}.db"
-        _copy_db(accounts_db, target)
-        os.chmod(target, 0o600)
-        for old in sorted(folder.glob("accounts-*.db"))[:-KEEP]:
-            old.unlink()
-        print("已备份账号库", target)
+    saved = accounts_copy(root)
+    if saved:
+        print("已备份账号库", saved)
     return 1 if failed else 0
 
 

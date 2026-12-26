@@ -145,7 +145,13 @@ def main(argv=None) -> int:
     # config.get_data_dir() reads this, so it must be set before importing config.
     os.environ["WHATSAPP_BOT_DATA_DIR"] = str(data_dir)
 
+    # 聊天记录、密钥和 WhatsApp 登录状态只给当前系统用户读
+    os.umask(0o077)
     ensure_data_dir(data_dir)
+    try:
+        data_dir.chmod(0o700)
+    except OSError:
+        pass  # 挂载的磁盘可能不支持
     setup_logging(data_dir)
 
     # Never kill whatever is on the port (main.py does); report it instead.
@@ -159,6 +165,7 @@ def main(argv=None) -> int:
 
     # 让子进程（bridge_manager 启动的 Node bridge）拿到真实的监听端口
     os.environ["API_PORT"] = str(args.port)
+    os.environ["WA_LISTEN"] = args.host
     load_dotenv(str(data_dir / ".env"))
     load_config(str(data_dir / "config.yaml"))
     cfg = get_config()

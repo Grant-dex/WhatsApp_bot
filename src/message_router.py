@@ -13,7 +13,7 @@ from ai_reply import check_rate_limits, generate_reply, should_auto_reply
 from config import get_config
 from database import (
     customer_ai_paused, ensure_followup_schedule, get_connection, get_message_by_whatsapp_id,
-    get_or_create_customer, save_message, set_customer_ai_pause,
+    customer_for_chat, save_message, set_customer_ai_pause,
 )
 from bot_state import is_paused
 from memory_engine import extract_and_store_memory
@@ -29,9 +29,34 @@ NO_REPLY_STATUSES = ("opted_out", "blocked", "inactive")
 MEDIA_TYPES = ("image", "audio", "video", "document", "sticker", "location", "contact")
 
 
+# 超过这个时间的来信只记录、不自动回复：电脑关机期间的消息，隔夜再自动回很突兀，由人处理
+LATE_REPLY_MINUTES = 30
+
+
+def _sent_time(raw: Optional[str]) -> Optional[datetime]:
+    """客户实际发出的时间。刚发来的返回 None，直接用本机时间，避免两边时钟差几秒时顺序颠倒。"""
+    try:
+        at = datetime.fromtimestamp(float(raw))
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+    return at if at < datetime.now() - timedelta(minutes=2) else None
+
+
+def _keep_media(conversation_id: int, item: Optional[dict]) -> None:
+    if not item:
+        return
+    try:
+        import media
+        media.record(conversation_id, item)
+    except Exception:
+        logger.warning("附件没有登记成功，消息本身已保存", exc_info=True)
+
+
 async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] = None, *,
                                   message_type: str = "text", defer_reply: bool = False,
-                                  batch_text: Optional[str] = None) -> dict:
+                                  batch_text: Optional[str] = None, name: Optional[str] = None,
+                                  lid: Optional[str] = None, timestamp: Optional[str] = None,
+                                  media: Optional[dict] = None) -> dict:
     """Store an inbound message and decide whether the AI should answer.
 
     ``defer_reply``: the bridge is batching several quick messages from the same
@@ -39,8 +64,9 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
     ``batch_text``: on the last message of a batch, the combined text of the
     whole batch, so the AI answers everything the customer just said.
     """
-    customer = get_or_create_customer(phone)
+    customer = customer_for_chat(phone, lid, (name or "").strip() or None)
     message_type = message_type if message_type in MEDIA_TYPES else "text"
+    sent_at = _sent_time(timestamp)
 
     # 1) Persist first. Duplicate platform message ids are ignored atomically.
     #    A short content window is used only when the bridge did not supply an
@@ -52,9 +78,11 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
         send_kind="inbound",
         dedupe_content_window_seconds=5,
         message_type=message_type,
+        sent_at=sent_at,
     )
     if inbound_id is None:
         return {"action": "ignore", "reason": "duplicate", "stored": False}
+    _keep_media(inbound_id, media)
 
     base = {"stored": True, "conversation_id": inbound_id,
             "customer_id": customer["id"]}
@@ -82,6 +110,10 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
         return {**base, "action": "ignore", "reason": "human_takeover",
                 "reply_blocked_by": "human_takeover",
                 "ai_paused_until": customer.get("ai_paused_until")}
+
+    # 3c) 电脑关机期间积下的消息：已经存好并排进待办，不自动回复
+    if sent_at and sent_at < datetime.now() - timedelta(minutes=LATE_REPLY_MINUTES):
+        return {**base, "action": "ignore", "reason": "late_message", "reply_blocked_by": "late_message"}
 
     # 4) Only active, unpaused customers enter the automatic follow-up plan.
     ensure_followup_schedule(customer["id"])
@@ -140,7 +172,8 @@ async def handle_incoming_message(phone: str, body: str, msg_id: Optional[str] =
 
 
 async def handle_outgoing_from_phone(phone: str, body: str, msg_id: Optional[str] = None,
-                                     message_type: str = "text") -> dict:
+                                     message_type: str = "text", *, lid: Optional[str] = None,
+                                     timestamp: Optional[str] = None, media: Optional[dict] = None) -> dict:
     """Record a message the salesperson sent from the phone (or another linked device).
 
     The bridge filters out the messages it sent itself, so anything arriving here
@@ -150,8 +183,9 @@ async def handle_outgoing_from_phone(phone: str, body: str, msg_id: Optional[str
     """
     if msg_id and get_message_by_whatsapp_id(msg_id):
         return {"stored": False, "reason": "duplicate"}
-    customer = get_or_create_customer(phone)
+    customer = customer_for_chat(phone, lid)
     message_type = message_type if message_type in MEDIA_TYPES else "text"
+    sent_at = _sent_time(timestamp)
     conv_id = save_message(
         customer["id"], "outbound", body,
         whatsapp_msg_id=msg_id,
@@ -159,14 +193,17 @@ async def handle_outgoing_from_phone(phone: str, body: str, msg_id: Optional[str
         status="sent",
         send_kind="manual",
         message_type="phone" if message_type == "text" else message_type,
+        sent_at=sent_at,
     )
     if conv_id is None:
         return {"stored": False, "reason": "duplicate"}
+    _keep_media(conv_id, media)
 
     minutes = int(getattr(get_config().business, "human_takeover_minutes", 0) or 0)
     paused_until = None
-    if minutes > 0:
-        paused_until = set_customer_ai_pause(customer["id"], datetime.now() + timedelta(minutes=minutes))
+    until = (sent_at or datetime.now()) + timedelta(minutes=minutes)
+    if minutes > 0 and until > datetime.now():
+        paused_until = set_customer_ai_pause(customer["id"], until)
         logger.info("人工在手机上回复了 %s，AI 对该客户暂停至 %s", phone, paused_until)
     return {"stored": True, "conversation_id": conv_id, "customer_id": customer["id"],
             "ai_paused_until": paused_until}

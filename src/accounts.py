@@ -119,6 +119,9 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
+_NOBODY = hash_password(secrets.token_urlsafe(16))
+
+
 # ── 用户 ────────────────────────────────────────────────────────────────
 
 def _normalize_email(email: str) -> str:
@@ -199,6 +202,7 @@ def update_password(email: str, new_password: str) -> bool:
 def authenticate(email: str, password: str) -> Optional[Dict]:
     user = get_user_by_email(email)
     if not user or user["status"] != "active":
+        verify_password(password, _NOBODY)  # 花同样的时间，不让人用快慢猜出哪些邮箱注册过
         return None
     if not verify_password(password, user["password_hash"]):
         return None
@@ -282,6 +286,24 @@ def revoke_session(token: str) -> None:
     with _lock:
         conn.execute("DELETE FROM sessions WHERE token_hash=?", (_hash_token(token),))
         conn.commit()
+
+
+def list_sessions(user_id: str, token: str) -> List[Dict]:
+    """这个账号登录着的设备，最近用过的在前。"""
+    conn, mine = get_conn(), _hash_token(token)
+    with _lock:
+        rows = conn.execute("SELECT token_hash,created_at,last_seen,ip,ua FROM sessions WHERE user_id=? AND expires_at>? "
+                            "ORDER BY last_seen DESC", (user_id, datetime.now().isoformat(timespec="seconds"))).fetchall()
+    return [{"here": r["token_hash"] == mine, "since": r["created_at"], "seen": r["last_seen"], "ip": r["ip"], "ua": r["ua"]}
+            for r in rows]
+
+
+def revoke_other_sessions(user_id: str, token: str) -> int:
+    conn = get_conn()
+    with _lock:
+        count = conn.execute("DELETE FROM sessions WHERE user_id=? AND token_hash<>?", (user_id, _hash_token(token))).rowcount
+        conn.commit()
+    return count
 
 
 def revoke_all_sessions(user_id: str) -> None:

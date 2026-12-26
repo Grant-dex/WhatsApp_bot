@@ -11,6 +11,8 @@ function cleanPhone(raw) {
     let phone = String(raw);
     phone = phone.replace(/[\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF\uFFF0-\uFFFF]/g, '');
     phone = phone.replace(/^\++/, '').replace(/\++$/, '');
+    // An anonymous id is not a phone number. Keep the suffix so the reply goes to that chat, not to a stranger.
+    if (/^\d+@lid$/.test(phone)) return phone;
     phone = phone.replace(/@lid$/, '').replace(/@c\.us$/, '').replace(/@s\.whatsapp\.net$/, '');
     phone = phone.replace(/[\s\-\(\)]/g, '');
     phone = phone.replace(/^[^\d]+/, '');

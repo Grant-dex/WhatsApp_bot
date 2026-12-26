@@ -17,6 +17,7 @@ as a single sent result.
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
 import weakref
 from contextlib import asynccontextmanager
@@ -85,13 +86,24 @@ async def send_message(phone: str, message: str, max_retries: int = 2,
     ``max_retries`` applies only to connection failures where no request reached
     the bridge. Timeouts and ambiguous responses return ``unknown`` immediately.
     """
-    if phone.endswith("@lid"):
-        phone = phone.replace("@lid", "@c.us")
+    return await _deliver("/send", {"phone": phone, "message": message}, max_retries, timeout)
+
+
+async def send_file(phone: str, data: bytes, mime: str, filename: str, caption: str = "",
+                    timeout: float = 100.0) -> dict:
+    """Send an image or a document. Same result rules as send_message."""
+    return await _deliver("/send-document", {
+        "phone": phone, "filename": filename, "mime_type": mime, "caption": caption,
+        "file_data_base64": base64.b64encode(data).decode("ascii"),
+    }, 2, timeout)
+
+
+async def _deliver(path: str, payload: dict, max_retries: int, timeout: float) -> dict:
     cfg = get_config()
     import bridge_manager
     port = bridge_manager.current_port()
-    url = f"http://{cfg.bridge.host}:{port}/send"
-    payload = {"phone": phone, "message": message}
+    url = f"http://{cfg.bridge.host}:{port}{path}"
+    phone = payload["phone"]
 
     attempts = max(1, int(max_retries))
     last_connect_error = None

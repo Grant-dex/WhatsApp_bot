@@ -115,3 +115,15 @@ test('batchPayloads defers all but the last message and joins the text', () => {
     assert.equal(single[0].defer_reply, false);
     assert.equal(single[0].batch_text, undefined);
 });
+
+test('an anonymous @lid chat uses the real number when WhatsApp gives it', () => {
+    const { chatPhone } = require('../lib/inbound');
+    assert.deepEqual(chatPhone({ remoteJid: '158392047712345@lid', remoteJidAlt: '971501234567@s.whatsapp.net' }),
+        { phone: '971501234567', lid: '158392047712345@lid' });
+    assert.deepEqual(chatPhone({ remoteJid: '971501234567:3@s.whatsapp.net' }), { phone: '971501234567', lid: null });
+    assert.deepEqual(chatPhone({ remoteJid: '158392047712345@lid' }), { phone: '158392047712345@lid', lid: null });
+});
+
+test('replying to an anonymous chat never turns its id into a phone number', () => {
+    assert.equal(require('../lib/send-result').cleanPhone('158392047712345@lid'), '158392047712345@lid');
+});
