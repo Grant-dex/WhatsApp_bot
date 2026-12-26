@@ -19,8 +19,9 @@ const BRIDGE_TOKEN = process.env.WA_BRIDGE_TOKEN || '';
 // Quick consecutive messages from one customer are merged into one AI reply.
 const MESSAGE_BATCH_MS = Math.max(0, parseInt(process.env.MESSAGE_BATCH_MS || '6000', 10) || 0);
 const MESSAGE_BATCH_MAX_MS = Math.max(MESSAGE_BATCH_MS, parseInt(process.env.MESSAGE_BATCH_MAX_MS || '20000', 10) || 0);
-// Messages you send from the phone older than this (e.g. history sync after reconnect) are ignored.
-const OWN_MESSAGE_MAX_AGE_S = 10 * 60;
+// Messages that arrived while this computer was off are delivered after reconnect as
+// type 'append'. Anything older than this is history, not something to act on.
+const MISSED_MESSAGE_MAX_AGE_S = 14 * 24 * 3600;
 const DEBUG = process.env.BRIDGE_DEBUG === '1';
 const TENANT_HEADERS = {
     ...(TENANT_ID ? { 'X-Tenant-Id': TENANT_ID } : {}),
@@ -145,14 +146,26 @@ async function showTyping(jid, seconds) {
     } catch (_) { /* typing indicator is cosmetic */ }
 }
 
+/** The backend may be restarting: keep trying for about a minute. It de-duplicates by msg_id, so a repeat is safe. */
+async function postMessage(payload) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await fetch(`${PYTHON_API}/webhook/message`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...TENANT_HEADERS },
+                body: JSON.stringify(payload)
+            });
+        } catch (e) {
+            if (attempt >= 6 || isShutdown) throw e;
+            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+        }
+    }
+}
+
 async function forwardToPython(jid, payload) {
     const phone = payload.from;
     try {
-        const r = await fetch(`${PYTHON_API}/webhook/message`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...TENANT_HEADERS },
-            body: JSON.stringify(payload)
-        });
+        const r = await postMessage(payload);
         const result = await r.json();
         console.log(`[webhook] action=${result.action} reason=${result.reason || ''} conversation=${result.conversation_id || ''}`);
         if (result.action === 'reply' && result.message) {
@@ -179,10 +192,14 @@ async function forwardToPython(jid, payload) {
 const jidQueues = new Map();
 
 const batcher = inbound.createBatcher((jid, items) => {
-    const phone = jid.replace(/@s\.whatsapp\.net$/, '').replace(/@c\.us$/, '');
-    for (const payload of inbound.batchPayloads(phone, items)) {
-        enqueueForJid(jid, () => forwardToPython(jid, payload));
-    }
+    enqueueForJid(jid, async () => {
+        const who = await whoIs(items[items.length - 1].key);
+        const name = items.map(i => i.name).filter(Boolean).pop() || null;
+        if (!contacts.has(who.to)) setContact(who.to, { phone: who.to, name: name || '' });
+        for (const payload of inbound.batchPayloads(who.to, items)) {
+            await forwardToPython(jid, { ...payload, name, lid: who.lid });
+        }
+    });
 }, { quietMs: MESSAGE_BATCH_MS, maxWaitMs: MESSAGE_BATCH_MAX_MS });
 
 function enqueueForJid(jid, task) {
@@ -314,37 +331,44 @@ async function start() {
 
     sock.ev.on('messages.upsert', (msg) => {
         if (DEBUG) console.log('[debug] upsert', msg.type, msg.messages.length);
-        if (isShutdown || !clientReady) return;
+        if (isShutdown) return;
         for (const m of msg.messages) {
             if (!m.key) continue;
             const jid = m.key.remoteJid;
-            if (!jid || jid === 'status@broadcast' || jid.endsWith('@g.us') || jid.endsWith('@newsletter')) continue;
-            const p = jid.replace(/@s\.whatsapp\.net$/, '').replace(/@c\.us$/, '');
+            if (!jid || jid.endsWith('@broadcast') || jid.endsWith('@g.us') || jid.endsWith('@newsletter')) continue;
             const info = inbound.classifyMessage(m.message);
             if (!info) continue;
+            if (msg.type && msg.type !== 'notify' && msg.type !== 'append') continue;
+            const ts = inbound.seconds(m.messageTimestamp);
+            if (ts && Date.now() / 1000 - ts > MISSED_MESSAGE_MAX_AGE_S) continue;
 
             if (m.key.fromMe) {
                 // Our own sends echo back here; only messages typed by a human on
                 // the phone / another linked device are reported.
                 if (ownSentIds.has(m.key.id)) continue;
-                const rawTs = m.messageTimestamp;
-                const ts = (rawTs && typeof rawTs.toNumber === 'function' ? rawTs.toNumber() : Number(rawTs)) || 0;
-                if (ts && Date.now() / 1000 - ts > OWN_MESSAGE_MAX_AGE_S) continue;
-                if (msg.type && msg.type !== 'notify' && msg.type !== 'append') continue;
-                enqueueForJid(jid, () => notifyPython('/webhook/outgoing', {
-                    to: p, body: info.text, msg_id: m.key.id || null,
+                batcher.flush(jid); // what the customer said before this reply goes in first
+                enqueueForJid(jid, async () => notifyPython('/webhook/outgoing', {
+                    ...await whoIs(m.key), body: info.text, msg_id: m.key.id || null,
                     timestamp: ts ? String(ts) : null, message_type: info.type,
-                }, { retries: 2 }));
+                }, { retries: 4 }));
                 continue;
             }
 
-            if (msg.type && msg.type !== 'notify') continue;
-            if (!contacts.has(p)) {
-                setContact(p, { phone: p, name: m.pushName || '' });
-            }
-            batcher.push(jid, { text: info.text, type: info.type, msgId: m.key.id, timestamp: m.messageTimestamp });
+            batcher.push(jid, { text: info.text, type: info.type, msgId: m.key.id, timestamp: ts || null, key: m.key, name: m.pushName || '' });
         }
     });
+}
+
+/** Who a chat belongs to: the phone number when WhatsApp reveals it, else the anonymous "…@lid" id. */
+async function whoIs(key) {
+    const known = inbound.chatPhone(key);
+    if (!known.phone.endsWith('@lid')) return { to: known.phone, lid: known.lid };
+    try {
+        const pn = await sock?.signalRepository?.lidMapping?.getPNForLID(known.phone);
+        const phone = pn ? inbound.barePhone(pn) : '';
+        if (phone && !phone.endsWith('@lid')) return { to: phone, lid: known.phone };
+    } catch (_) { /* number stays hidden, replies go to the anonymous id */ }
+    return { to: known.phone, lid: null };
 }
 
 app.get('/health', (_, r) => r.json({ status: 'ok' }));

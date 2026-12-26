@@ -119,6 +119,9 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
+_NOBODY = hash_password(secrets.token_urlsafe(16))
+
+
 # ── 用户 ────────────────────────────────────────────────────────────────
 
 def _normalize_email(email: str) -> str:
@@ -199,6 +202,7 @@ def update_password(email: str, new_password: str) -> bool:
 def authenticate(email: str, password: str) -> Optional[Dict]:
     user = get_user_by_email(email)
     if not user or user["status"] != "active":
+        verify_password(password, _NOBODY)  # 花同样的时间，不让人用快慢猜出哪些邮箱注册过
         return None
     if not verify_password(password, user["password_hash"]):
         return None

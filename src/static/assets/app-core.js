@@ -74,6 +74,8 @@ function waited(v) {
 }
 const initials = n => { // 中文取姓，外文取首字母
   const s = String(n || '?').trim(); return /[一-龥]/.test(s) ? s.slice(0, 1) : s.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase(); };
+/* WhatsApp 有时只给匿名编号，不能当成电话显示 */
+const tel = p => /@lid$/.test(p || '') ? '号码未公开' : p || '';
 const money = (v, c = 'USD') => v == null || v === '' ? '未填' : `${c} ${Number(v).toLocaleString('en-US')}`;
 const SHORT = { A: '重点', B: '有潜力', C: '先培养', D: '暂不跟进' };
 const gradeTag = g => `<span class="g ${esc(g)}">${esc(SHORT[g])}</span>`;
@@ -154,7 +156,7 @@ S.act.palette = () => {
   const draw = () => {
     const q = input.value.trim().toLowerCase();
     const people = (S.all || []).filter(r => q && `${r.name} ${r.company} ${r.phone}`.toLowerCase().includes(q))
-      .slice(0, 8).map(r => ({ grade: r.grade, label: r.name, tip: r.company || r.phone, go: '#desk/' + r.id }));
+      .slice(0, 8).map(r => ({ grade: r.grade, label: r.name, tip: r.company || tel(r.phone), go: '#desk/' + r.id }));
     items = [...people, ...base.filter(b => !q || b.label.includes(q))];
     sel = Math.min(sel, Math.max(items.length - 1, 0));
     list.innerHTML = items.map((x, n) => `<li><button data-n="${n}" class="${n === sel ? 'sel' : ''}">${x.grade ? avatar(x.label, x.grade) : ''}<span>${esc(x.label)}</span><span class="muted small cut">${esc(x.tip)}</span></button></li>`).join('') || '<li class="q-empty">没有找到</li>';

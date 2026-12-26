@@ -85,8 +85,6 @@ async def send_message(phone: str, message: str, max_retries: int = 2,
     ``max_retries`` applies only to connection failures where no request reached
     the bridge. Timeouts and ambiguous responses return ``unknown`` immediately.
     """
-    if phone.endswith("@lid"):
-        phone = phone.replace("@lid", "@c.us")
     cfg = get_config()
     import bridge_manager
     port = bridge_manager.current_port()

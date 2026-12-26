@@ -100,7 +100,7 @@ def rows(ids: Optional[list[int]] = None, now: Optional[datetime] = None) -> lis
         plan = crm.follow_plan(msgs, grade, stage, c["status"], now, c["snooze_until"], c["follow_stop"])
         last = msgs[-1] if msgs else None
         out.append({
-            "id": c["id"], "name": c["name"], "phone": c["phone"], "company": c["company"] or "",
+            "id": c["id"], "name": "未公开号码的客户" if c["name"] == c["phone"] and c["phone"].endswith("@lid") else c["name"], "phone": c["phone"], "company": c["company"] or "",
             "status": c["status"], "notes": c["notes"] or "", "ai_paused_until": c.get("ai_paused_until"),
             "grade": grade, "auto_grade": calc["grade"], "grade_manual": c["grade_manual"],
             "grade_label": crm.GRADES[grade][0], "score": calc["score"], "stage": stage,

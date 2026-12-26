@@ -244,5 +244,54 @@ class ClientIpTests(unittest.TestCase):
             self.assertEqual(auth._client_ip(req), "192.0.2.50")
 
 
+class MissedAndAnonymousTests(ReliabilityTestCase):
+    """电脑关机期间的来信，以及 WhatsApp 的匿名编号。"""
+    LID, PHONE = "158392047712345@lid", "971501234567"
+
+    def receive(self, phone, text, mid, ago=0, **extra):
+        at = str((datetime.now() - timedelta(seconds=ago)).timestamp())
+        with patch("message_router.generate_reply", return_value="Hi!") as gen, \
+             patch("message_router.extract_and_store_memory"):
+            return run(message_router.handle_incoming_message(phone, text, mid, timestamp=at, **extra)), gen
+
+    def test_overnight_message_keeps_its_time_and_waits_for_a_person(self):
+        result, gen = self.receive(self.PHONE, "Need 500 kW", "N1", ago=8 * 3600)
+        self.assertTrue(result["stored"])
+        self.assertEqual(result["reason"], "late_message")
+        gen.assert_not_called()
+        at = get_connection().execute("SELECT sent_at FROM conversations WHERE id=?", (result["conversation_id"],)).fetchone()[0]
+        self.assertAlmostEqual((datetime.now() - datetime.fromisoformat(at)).total_seconds(), 8 * 3600, delta=60)
+        again, _ = self.receive(self.PHONE, "Need 500 kW", "N1", ago=8 * 3600)
+        self.assertEqual(again["reason"], "duplicate")
+        fresh, gen = self.receive(self.PHONE, "Any price for 500 kW?", "N2", ago=3)
+        self.assertEqual(fresh["action"], "reply")
+
+    def test_anonymous_customer_becomes_the_real_number_once_known(self):
+        first, _ = self.receive(self.LID, "Hello", "L1", name="Omar")
+        second, _ = self.receive(self.PHONE, "Need 500 kW", "L2", name="Omar", lid=self.LID)
+        self.assertEqual(first["customer_id"], second["customer_id"])
+        rows = [tuple(r) for r in get_connection().execute("SELECT phone,name FROM customers WHERE phone IN (?,?)", (self.LID, self.PHONE))]
+        self.assertEqual(rows, [(self.PHONE, "Omar")])
+
+    def test_both_records_are_merged_and_a_saved_name_is_kept(self):
+        cid = get_or_create_customer("+" + self.PHONE, "Omar from Dubai")["id"]
+        self.receive(self.LID, "Hello", "L1", name="om")
+        result, _ = self.receive(self.PHONE, "Need 500 kW", "L2", name="om", lid=self.LID)
+        self.assertEqual(result["customer_id"], cid)
+        self.assertEqual(get_connection().execute("SELECT COUNT(*) FROM conversations WHERE customer_id=? AND direction='inbound'", (cid,)).fetchone()[0], 2)
+        self.assertEqual(get_or_create_customer("+" + self.PHONE)["name"], "Omar from Dubai")
+
+    def test_anonymous_id_is_not_read_as_a_country(self):
+        from country_utils import get_country_from_phone
+        self.assertEqual(get_country_from_phone(self.LID)["country_name"], "")
+
+    def test_old_phone_reply_does_not_pause_ai_again(self):
+        config_module._config.business.human_takeover_minutes = 120
+        old = str((datetime.now() - timedelta(hours=9)).timestamp())
+        result = run(message_router.handle_outgoing_from_phone(self.PHONE, "Will check", "O1", timestamp=old))
+        self.assertTrue(result["stored"])
+        self.assertIsNone(result["ai_paused_until"])
+
+
 if __name__ == "__main__":
     unittest.main()

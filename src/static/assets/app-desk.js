@@ -101,7 +101,7 @@ const sig = d => JSON.stringify([d.agent && [d.agent.trace, d.agent.state, d.age
 function drawChat(first) {
   const d = S.detail, paused = date(d.ai_paused_until) > new Date();
   $('.c-head').innerHTML = `<button class="icon-btn back" data-act="back" aria-label="返回列表">${icon('back')}</button><span class="hide-m">${avatar(d.name, d.grade, 'lg')}</span><div class="grow"><h2 class="cut">${esc(d.name)}</h2>
-    <p class="small muted cut">${esc([d.company, d.local && (d.local.time ? `${place(d.local.country)}现在 ${d.local.time}${d.local.night ? '（休息时间）' : ''}` : place(d.local.country))].filter(Boolean).join('，') || d.phone)}</p></div>
+    <p class="small muted cut">${esc([d.company, d.local && (d.local.time ? `${place(d.local.country)}现在 ${d.local.time}${d.local.night ? '（休息时间）' : ''}` : place(d.local.country))].filter(Boolean).join('，') || tel(d.phone))}</p></div>
     ${S.me.demo && canEdit() ? '<button class="btn s plain" data-act="simulate">模拟来信</button>' : ''}${canEdit() && (paused || !S.me.agent.review_only) ? `<button class="btn s" data-act="takeover">${paused ? '恢复 AI 回复' : '我来回复'}</button>` : ''}<button class="icon-btn open-card" data-act="card" aria-label="查看客户资料">${icon('card')}</button>`;
   if ($('[data-act=takeover]')) $('[data-act=takeover]').title = paused ? `AI 对这位客户暂停到 ${dayName(d.ai_paused_until)} ${hm(d.ai_paused_until)}` : 'AI 暂停回复这位客户 2 小时';
   const box = $('.msgs'), stick = first || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
@@ -157,7 +157,7 @@ function drawCard() {
     ${d.log.length ? `<details class="small" style="margin-top:10px"><summary class="muted">进展记录</summary>${d.log.map(l => `<p>${esc(dayName(l.at))} ${esc(d.stages[l.to_stage])}，${esc(l.actor)}${l.reason ? '：' + esc(l.reason) : ''}</p>`).join('')}</details>` : ''}</section>
   <section><h3>下次跟进</h3><p>${esc(planText)}</p>${edit && (plan.state === 'scheduled' || plan.can_resume) ? `<div class="row wrap" style="margin-top:10px">${plan.can_resume ? '<button class="btn s" data-act="resume">恢复跟进</button>' : '<button class="btn s" data-act="snooze" data-days="7">推迟 7 天</button><button class="btn s" data-act="stopfollow">不再跟进</button>'}</div>` : ''}</section>
   <section><h3>负责人</h3><select class="in" id="owner" data-change="owner" ${dis} aria-label="负责人"><option value="">${esc(d.owner || '还没分配')}</option></select></section>
-  <section><h3>备注${edit ? '<button class="btn s plain" data-act="edit">编辑资料</button>' : ''}</h3><p style="white-space:pre-wrap">${d.notes ? esc(d.notes) : '<span class="muted">没有备注</span>'}</p><p class="small muted num" style="margin-top:8px">${esc(d.phone)}</p></section>
+  <section><h3>备注${edit ? '<button class="btn s plain" data-act="edit">编辑资料</button>' : ''}</h3><p style="white-space:pre-wrap">${d.notes ? esc(d.notes) : '<span class="muted">没有备注</span>'}</p><p class="small muted num" style="margin-top:8px">${esc(tel(d.phone))}</p></section>
   <section><h3>订单${edit ? '<button class="btn s plain" data-act="neworder">新建</button>' : ''}</h3>${d.order_list.map(o => `<p class="row"><span class="grow cut">${esc(o.product || o.order_no)}</span><span class="tag">${esc(ORDER[o.status])}</span></p>`).join('') || '<p class="muted">还没有订单</p>'}</section>`;
   if (edit) people().then(list => { const o = $('#owner'); if (o && S.detail.id === d.id) o.innerHTML = `<option value="">还没分配</option>` + list.map(e => `<option ${e === d.owner ? 'selected' : ''}>${esc(e)}</option>`).join(''); });
 }

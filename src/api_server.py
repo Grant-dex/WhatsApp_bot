@@ -100,6 +100,8 @@ class IncomingMessage(BaseModel):
     # Bridge batching: store now, the last message of the batch triggers the reply.
     defer_reply: bool = False
     batch_text: Optional[str] = None
+    name: Optional[str] = Field(default=None, max_length=200)  # 客户自己的 WhatsApp 昵称
+    lid: Optional[str] = None  # WhatsApp 匿名编号，和真实号码是同一个人
 
 
 class OutgoingMessage(BaseModel):
@@ -109,6 +111,7 @@ class OutgoingMessage(BaseModel):
     msg_id: Optional[str] = None
     timestamp: Optional[str] = None
     message_type: str = "text"
+    lid: Optional[str] = None
 
 
 class DeliveryReceipt(BaseModel):
@@ -176,6 +179,7 @@ async def receive_message(msg: IncomingMessage, request: Request):
                 message_type=msg.message_type,
                 defer_reply=msg.defer_reply,
                 batch_text=msg.batch_text,
+                name=msg.name, lid=msg.lid, timestamp=msg.timestamp,
             )
         except Exception as e:
             logger.error(f"Message handler error: {e}", exc_info=True)
@@ -194,7 +198,8 @@ async def receive_outgoing(msg: OutgoingMessage, request: Request):
         return err
     try:
         from message_router import handle_outgoing_from_phone
-        result = await handle_outgoing_from_phone(msg.to, msg.body, msg.msg_id, msg.message_type)
+        result = await handle_outgoing_from_phone(msg.to, msg.body, msg.msg_id, msg.message_type,
+                                                  lid=msg.lid, timestamp=msg.timestamp)
         logger.info("[outgoing] to=%s stored=%s", msg.to, result.get("stored"))
         return result
     except Exception as e:

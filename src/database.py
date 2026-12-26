@@ -435,6 +435,39 @@ def get_or_create_customer(phone: str, name: Optional[str] = None) -> dict:
     return dict(conn.execute("SELECT * FROM customers WHERE id=?", (cur.lastrowid,)).fetchone())
 
 
+def _customer_by_number(phone: str) -> Optional[dict]:
+    """按号码找客户。手动添加或导入的号码可能带 +，和 WhatsApp 给的不带 + 的是同一个人。"""
+    row = get_connection().execute("SELECT * FROM customers WHERE phone IN (?,?) ORDER BY id LIMIT 1",
+                                   (phone, "+" + phone)).fetchone()
+    return dict(row) if row else None
+
+
+def customer_for_chat(phone: str, lid: Optional[str] = None, name: Optional[str] = None) -> dict:
+    """来信对应的客户。
+
+    WhatsApp 有时只给匿名编号（…@lid）。以后拿到真实号码时，把先前按匿名编号建的客户
+    改成真实号码；两边都有记录就合并，聊天不会分成两份。
+    """
+    if lid and lid != phone:
+        conn = get_connection()
+        old = conn.execute("SELECT id FROM customers WHERE phone=?", (lid,)).fetchone()
+        if old:
+            known = _customer_by_number(phone)
+            if known:
+                merge_customers(known["id"], old["id"])
+            else:
+                with db_write() as w:
+                    w.execute("UPDATE customers SET phone=?,name=CASE WHEN name=? THEN ? ELSE name END,updated_at=? WHERE id=?",
+                              (phone, lid, phone, datetime.now().isoformat(), old["id"]))
+    customer = _customer_by_number(phone) or get_or_create_customer(phone, name)
+    # 名字还是号码时，用客户自己的 WhatsApp 昵称；人工填过的名字不动
+    if name and customer["name"] in (None, "", phone, customer["phone"]):
+        with db_write() as w:
+            w.execute("UPDATE customers SET name=? WHERE id=?", (name, customer["id"]))
+        customer["name"] = name
+    return customer
+
+
 def update_customer(phone: str, new_phone: Optional[str] = None, **kwargs) -> Optional[dict]:
     allowed = {"name", "email", "company", "notes", "status", "tags"}
     updates = {k: v for k, v in kwargs.items() if k in allowed}
@@ -467,7 +500,7 @@ def save_message(customer_id: int, direction: str, content: str,
                  status: Optional[str] = None, send_kind: Optional[str] = None,
                  error_message: Optional[str] = None,
                  dedupe_content_window_seconds: int = 0,
-                 message_type: str = "text") -> Optional[int]:
+                 message_type: str = "text", sent_at: Optional[datetime] = None) -> Optional[int]:
     """Persist a message and return its id, or None for a duplicate inbound id.
 
     Outbound rows default to 'pending'; only a bridge receipt may move them to
@@ -509,7 +542,7 @@ def save_message(customer_id: int, direction: str, content: str,
             "ai_generated,sent_at,status,send_kind,error_message,updated_at) "
             "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (customer_id, direction, message_type or "text", content, whatsapp_msg_id,
-             int(ai_generated), now, status, send_kind, error_message, now))
+             int(ai_generated), sent_at.isoformat() if sent_at else now, status, send_kind, error_message, now))
         conn.commit()
     return cur.lastrowid
 
